@@ -4,6 +4,7 @@
 - [Docker in Docker](#docker-in-docker)
 - [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
 - [Linking External Libraries](linking-external-libraries)
+- [Github Actions/Workflows](#github-actionsworkflows)
 
 # Custom Images
 
@@ -123,4 +124,37 @@ RUN apt-get update && apt-get -y install libasound2-dev:armhf
 
 # add our linker search paths and link arguments
 ENV CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
+```
+
+# Github Workflows
+
+[actions-rs/cargo](https://github.com/actions-rs/cargo) provides built-in support for using cross with the `use-cross` key. For example, to test your crate on `aarch64-unknown-linux-gnu` and `arm-unknown-linux-gnueabi` when pushing new commits, you can use the following sample workflow:
+
+```yaml
+on: [push]
+
+name: Cross CI
+
+jobs:
+  cross:
+    name: Rust ${{matrix.target}}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - aarch64-unknown-linux-gnu
+          - arm-unknown-linux-gnueabi
+    steps:
+      - uses: actions/checkout@v2
+      - uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          target: ${{matrix.target}}
+          override: true
+      - uses: actions-rs/cargo@v1
+        with:
+          use-cross: true
+          command: test
+          args: --target ${{matrix.target}}
 ```
