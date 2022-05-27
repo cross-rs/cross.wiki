@@ -57,12 +57,12 @@ passthrough = ["IMPORTANT_ENV_VARIABLES"]
 
 Cross can be further customized by setting certain environment variables.
 
-- `CROSS_CONTAINER_ENGINE`: The container engine to run cross in. Defaults to `docker` then `podman`, whichever is found first (example: `docker`).
+- `CROSS_CONTAINER_ENGINE`: The container engine to run cross in. Defaults to `docker` then `podman`, whichever is found first (example: `docker`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#explicitly-choose-the-container-engine)).
 - `XARGO_HOME`: Home for [xargo](https://github.com/japaric/xargo) (example: `~/.xargo`).
 - `NIX_STORE`: The directory for the [Nix store](https://nixos.org/manual/nix/stable/introduction.html) (example: `/nix/store`).
 - `CROSS_CONTAINER_UID`: Set the user identifier for the cross command (example: `1000`).
 - `CROSS_CONTAINER_GID`: Set the group identifier for the cross command (example: `1000`).
-- `CROSS_DOCKER_IN_DOCKER`: Inform cross that it is running inside a container (example: `true`).
+- `CROSS_DOCKER_IN_DOCKER`: Inform cross that it is running inside a container (example: `true`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#docker-in-docker)).
 - `DOCKER_OPTS`: Additional arguments to provide to `docker run` (example: `--env MYVAR=1`).
 - `CROSS_CONFIG`: Specify cross config behavior (see [Config File](#config-file)).
 - `CROSS_DEBUG`: Print debugging information for cross.
