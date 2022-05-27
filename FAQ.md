@@ -6,7 +6,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Docker in Docker](#docker-in-docker)
 - [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
 - [Linking External Libraries](linking-external-libraries)
-- [Github Actions/Workflows](#github-actionsworkflows)
+- [Github Workflows](#github-workflows)
 
 # Custom Images
 
