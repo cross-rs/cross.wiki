@@ -3,6 +3,7 @@
 - [Custom Images](#custom-images)
 - [Docker in Docker](#docker-in-docker)
 - [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
+- [Linking External Libraries](linking-external-libraries)
 
 # Custom Images
 
@@ -33,6 +34,8 @@ cross uses: `ghcr.io/cross-rs/{{TARGET}}:{{VERSION}}` (where `{{VERSION}}` is cr
 This way you won't have to figure out how to install a cross C toolchain in your
 custom image. Example below:
 
+**Dockerfile**
+
 ``` Dockerfile
 FROM ghcr.io/cross-rs/aarch64-unknown-linux-gnu:latest
 
@@ -41,8 +44,17 @@ RUN dpkg --add-architecture arm64 && \
     apt-get install --assume-yes libfoo:arm64
 ```
 
+**Building**
+
 ```
 $ docker build -t my/image:tag path/to/where/the/Dockerfile/resides
+```
+
+**Cross.toml**
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+image = "my/image:tag"
 ```
 
 # Docker in Docker
@@ -95,3 +107,20 @@ binary name (or path) using the `CROSS_CONTAINER_ENGINE`
 environment variable.
 
 For example in case you want use Podman, you can set `CROSS_CONTAINER_ENGINE=podman`.
+
+# Linking External Libraries
+
+Some rust projects depend on external libraries, which are not provided in the pre-built containers. For information on how to create, build, and use custom images, see [Custom Images](#custom-images). For example, a Dockerfile containing ALSA Development files for an `arm-unknown-linux-gnueabihf` target would be as follows:
+
+```Dockerfile
+# base pre-built cross image
+FROM ghcr.io/cross-rs/arm-unknown-linux-gnueabihf:latest
+
+# add our foreign architecture and install our dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends apt-utils
+RUN dpkg --add-architecture armhf
+RUN apt-get update && apt-get -y install libasound2-dev:armhf
+
+# add our linker search paths and link arguments
+ENV CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
+```
