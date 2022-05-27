@@ -2,6 +2,7 @@
 
 - [Config File](#config-file)
 - [Environment Variables](#environment-variables)
+- [Cargo Configuration](#cargo-configuration)
 - [Unstable Features](#unstable-features)
 
 # Config File
@@ -68,6 +69,29 @@ Cross can be further customized by setting certain environment variables.
 - `CROSS_COMPATIBILITY_VERSION`: Use older cross behavior (example: `0.2.1`).
 - `QEMU_STRACE`: Get a backtrace of of system calls from “foreign” (non x86_64) binaries when using `cross run`.
 
+# Cargo Configuration
+
+When cross-compiling, `cargo` does not use environment variables such as `RUSTFLAGS`, and must be provided using `CARGO_TARGET_${TARGET}_${OPTION}`. Please note that some of these may be provided by the image themselves, such as runners, and should be provided with caution. A list of important flags includes:
+
+- `CARGO_TARGET_${TARGET}_LINKER`: specify a custom linker passed to rustc.
+- `CARGO_TARGET_${TARGET}_RUNNER`: specify the wrapper to run executables.
+- `CARGO_TARGET_${TARGET}_RUSTFLAGS`: add additional flags passed to `rustc`.
+
+Any of the following [flags](https://doc.rust-lang.org/cargo/reference/config.html#target) can be provided, and are converted to uppercase. For example, changing `foo-bar` would be provided as `CARGO_TARGET_${TARGET}_FOO_BAR`.
+
+For example, to run binaries on `i686-unknown-linux-gnu` to use Qemu, first create a [custom image](https://github.com/cross-rs/cross/wiki/FAG#custom-images) and add the following to `Cross.toml`:
+
+```toml
+[target.i686-unknown-linux-gnu.env]
+passthrough = ["CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_RUNNER"]
+```
+
+Then, run with the following command:
+
+```bash
+CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_RUNNER=qemu-i386 cross run ...
+```
+
 # Unstable Features
 
 Certain unstable features can enable additional functionality useful to 
@@ -75,4 +99,4 @@ cross-compiling. Note that these are unstable, and may be removed at any
 time (particularly if the feature is stabilized or removed), and will
 only be used on a nightly channel.
 
-- `CROSS_UNSTABLE_ENABLE_DOCTESTS=true`: also run doctests.
+- `CROSS_UNSTABLE_ENABLE_DOCTESTS`: enable or disable running doctests (example: `true`).
