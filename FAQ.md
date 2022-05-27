@@ -87,7 +87,7 @@ overlayfs. The parent must not be stopped before the child container, as the
 overlayfs can not be unmounted correctly by Docker if the child container still
 accesses it.
 
-### Explicitly choose the container engine
+# Explicitly choose the container engine
 
 By default, `cross` tries to use Docker or Podman, in that order.
 If you want to choose a container engine explicitly, you can set the
