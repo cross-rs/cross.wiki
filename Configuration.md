@@ -1,3 +1,5 @@
+Documentation for how to configure cross through config files and environment variables.
+
 **Table of Contents**
 
 - [Config File](#config-file)
