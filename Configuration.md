@@ -79,7 +79,7 @@ When cross-compiling, `cargo` does not use environment variables such as `RUSTFL
 
 Any of the following [flags](https://doc.rust-lang.org/cargo/reference/config.html#target) can be provided, and are converted to uppercase. For example, changing `foo-bar` would be provided as `CARGO_TARGET_${TARGET}_FOO_BAR`.
 
-For example, to run binaries on `i686-unknown-linux-gnu` to use Qemu, first create a [custom image](https://github.com/cross-rs/cross/wiki/FAG#custom-images) and add the following to `Cross.toml`:
+For example, to run binaries on `i686-unknown-linux-gnu` with Qemu, first create a [custom image](https://github.com/cross-rs/cross/wiki/FAG#custom-images) containing Qemu, and add the following to `Cross.toml`:
 
 ```toml
 [target.i686-unknown-linux-gnu.env]
