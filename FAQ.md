@@ -89,9 +89,9 @@ accesses it.
 
 ### Explicitly choose the container engine
 
-By default, `cross` tries to use [Docker] or [Podman], in that order.
+By default, `cross` tries to use Docker or Podman, in that order.
 If you want to choose a container engine explicitly, you can set the
 binary name (or path) using the `CROSS_CONTAINER_ENGINE`
 environment variable.
 
-For example in case you want use [Podman], you can set `CROSS_CONTAINER_ENGINE=podman`.
+For example in case you want use Podman, you can set `CROSS_CONTAINER_ENGINE=podman`.
