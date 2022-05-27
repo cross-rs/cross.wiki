@@ -1,3 +1,5 @@
+Documentation for answers to common questions and examples of how to extend cross.
+
 **Table of Contents**
 
 - [Custom Images](#custom-images)
