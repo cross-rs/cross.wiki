@@ -6,6 +6,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Docker in Docker](#docker-in-docker)
 - [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
 - [Linking External Libraries](linking-external-libraries)
+- [Newer Linux Versions](#newer-linux-versions)
 - [Github Workflows](#github-workflows)
 
 # Custom Images
@@ -126,6 +127,25 @@ RUN apt-get update && apt-get -y install libasound2-dev:armhf
 
 # add our linker search paths and link arguments
 ENV CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
+```
+
+# Newer Linux Versions
+
+Due to backwards compatibility, `cross` uses older images and repositories for binary compatibility with code compiled against older libc versions. This requires older Ubuntu versions and Linux images. However, this can break some more recent workflows. Updating the images isn't trivial, so until [#591](https://github.com/cross-rs/cross/pull/591) is merged, you can use these Dockerfiles to build your own images and run cross inside these containers.
+
+```bash
+# Clone our repository
+git clone --single-branch --depth 1 --branch increment_versions https://github.com/Alexhuszagh/cross
+cd cross
+export TARGET=... # Where target is the target provided to cross, for example: aarch64-unknown-linux-gnu
+./build-docker-image.sh $TARGET
+```
+
+These images will be tagged as `ghcr.io/cross-rs/$TARGET:local`. If you would like to use the image on another machine, you can [tag](https://docs.docker.com/engine/reference/commandline/image_tag/) and [push](https://docs.docker.com/engine/reference/commandline/image_push/) the new images. Then, update `Cross.toml` to use the desired target.
+
+```toml
+[target.$TARGET]
+image = "ghcr.io/cross-rs/$TARGET:local"
 ```
 
 # Github Workflows
