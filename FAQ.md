@@ -5,7 +5,8 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Custom Images](#custom-images)
 - [Docker in Docker](#docker-in-docker)
 - [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
-- [Linking External Libraries](linking-external-libraries)
+- [Linking External Libraries](#linking-external-libraries)
+- [Using Debian Repositories](#using-debian-repositories)
 - [Newer Linux Versions](#newer-linux-versions)
 - [Github Workflows](#github-workflows)
 
@@ -128,6 +129,86 @@ RUN apt-get update && apt-get -y install libasound2-dev:armhf
 # add our linker search paths and link arguments
 ENV CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
 ```
+
+# Using Debian Repositories
+
+More packages for other architectures can be found in Debian repositories rather than Ubuntu. To install packages from Debian repositories (buster in the example below), you can extend the pre-built Docker images as follows. First, save the following file to `install_deb.sh`, and make sure it's executable (`chmod +x install_deb.sh`).
+
+```bash
+#!/bin/bash
+set -x
+set -euo pipefail
+
+arch="${1}"
+shift
+
+# need to install certain local dependencies
+export DEBIAN_FRONTEND=noninteractive
+apt-get update
+apt-get install --assume-yes --no-install-recommends \
+  ca-certificates \
+  curl \
+  cpio \
+  sharutils \
+  gnupg
+
+# get our debian sources
+debsource="deb http://http.debian.net/debian/ buster main"
+debsource="${debsource}\ndeb http://security.debian.org/ buster/updates main"
+
+# temporarily use debian sources rather than ubuntu.
+mv /etc/apt/sources.list /etc/apt/sources.list.bak
+echo -e "${debsource}" > /etc/apt/sources.list
+
+dpkg --add-architecture "${arch}" || echo "foreign-architecture ${arch}" \
+  > /etc/dpkg/dpkg.cfg.d/multiarch
+
+# Add Debian keys.
+curl --retry 3 -sSfL 'https://ftp-master.debian.org/keys/archive-key-{7.0,8,9,10}.asc' -O
+curl --retry 3 -sSfL 'https://ftp-master.debian.org/keys/archive-key-{8,9,10}-security.asc' -O
+curl --retry 3 -sSfL 'https://ftp-master.debian.org/keys/release-{7,8,9,10}.asc' -O
+curl --retry 3 -sSfL 'https://www.ports.debian.org/archive_{2020,2021,2022}.key' -O
+
+for key in *.asc *.key; do
+  apt-key add "${key}"
+  rm "${key}"
+done
+
+# allow apt-get to retry downloads
+echo 'APT::Acquire::Retries "3";' > /etc/apt/apt.conf.d/80-retries
+
+apt-get update
+for dep in $@; do
+  apt-get install "${dep}:${arch}" --assume-yes
+done
+
+# restore our old sources list
+mv -f /etc/apt/sources.list.bak /etc/apt/sources.list
+if [ -f /etc/dpkg/dpkg.cfg.d/multiarch.bak ]; then
+    mv /etc/dpkg/dpkg.cfg.d/multiarch.bak /etc/dpkg/dpkg.cfg.d/multiarch
+fi
+
+# can fail if arch is used (amd64 and/or i386)
+dpkg --remove-architecture "${arch}" || true
+apt-get update
+```
+
+Next, extend our Dockerfile with the custom logic (this uses `aarch64-unknown-linux-gnu`, but most architectures work):
+
+```Dockerfile
+FROM ghcr.io/cross-rs/aarch64-unknown-linux-gnu:main
+
+COPY install_deb.sh /
+# Change the packages to your dependencies.
+RUN /install_deb.sh arm64 libgstreamer1.0-dev \
+  libgstreamer-plugins-base1.0-dev \
+  libssl-dev
+
+# Update any environment variables required with `ENV`.
+# ENV MYVAR=MYVALUE
+```
+
+We can then build our image and use it for our target as shown in [Custom Images](#custom-images). For certain architectures, you may need to use other Debian repositories or more complex logic. See [linux-image.sh](https://github.com/cross-rs/cross/blob/main/docker/linux-image.sh) for code to handle more complex cases.
 
 # Newer Linux Versions
 
