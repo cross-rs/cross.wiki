@@ -4,3 +4,4 @@ Welcome to the cross wiki! This contains pages for using and customizing cross.
 
 - [Configuration](https://github.com/cross-rs/cross/wiki/Configuration)
 - [FAQ](https://github.com/cross-rs/cross/wiki/FAQ)
+- [Recipes](https://github.com/cross-rs/cross/wiki/Recipes)
