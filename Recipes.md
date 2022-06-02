@@ -3,6 +3,7 @@ This contains recipes for common logic use cases.
 **Table of Contents**
 
 - [OpenSSL](#openssl)
+- [sccache](#sccache)
 
 # OpenSSL
 
@@ -20,4 +21,174 @@ For non-GNU targets, use the vendored option by adding the following to your dep
 
 ```toml
 openssl = { version = "0.10", features = ["vendored"] }
+```
+
+# sccache Support
+
+sccache support can be done either by `sccache` from source or using a pre-built binary.
+
+1. Create a script to [install](#sccache-install-script) sccache in the image, either from a [pre-built binary](#sccache-prebuilt-binary) or [from source](#sccache-from-source).
+2. Extend a [Dockerfile](#sccache-dockerfile) to install sccache in the image.
+3. Passthrough the appropriate environment variables in [Cross.toml](#sccache-cross-toml) when using sccache.
+
+<h3 id="sccache-install-script">Install Script</h3>
+
+First, we need a script to copy into our image as `sccache.sh` (make sure the script is executable).
+
+<h4 id="sccache-prebuilt-binary">Pre-Built Binary</h4>
+
+```bash
+#!/bin/bash
+
+set -x
+set -euo pipefail
+
+# shellcheck disable=SC1091
+. lib.sh
+
+main() {
+    local triple
+    local tag
+    local td
+    local url="https://github.com/mozilla/sccache"
+    triple="${1}"
+
+    install_packages unzip tar
+
+    # Download our package, then install our binary.
+    td="$(mktemp -d)"
+    pushd "${td}"
+    tag=$(git ls-remote --tags --refs --exit-code \
+        "${url}" \
+        | cut -d/ -f3 \
+        | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+        | sort --version-sort \
+        | tail -n1)
+    curl -LSfs "${url}/releases/download/${tag}/sccache-${tag}-${triple}.tar.gz" \
+        -o sccache.tar.gz
+    tar -xvf sccache.tar.gz
+    rm sccache.tar.gz
+    cp "sccache-${tag}-${triple}/sccache" "/usr/bin/sccache"
+    chmod +x "/usr/bin/sccache"
+
+    # clean up our install
+    purge_packages
+    popd
+    rm -rf "${td}"
+    rm "${0}"
+}
+
+main "${@}"
+```
+
+<h4 id="sccache-from-source">From Source</h4>
+
+When installing from source, we can toggle various features, however it is highly recommended to use the vendored OpenSSL.
+
+```bash
+#!/bin/bash
+
+set -x
+set -euo pipefail
+
+# shellcheck disable=SC1091
+. lib.sh
+
+main() {
+    local triple
+    local tag
+    local td
+    local url="https://github.com/mozilla/sccache"
+    triple="${1}"
+
+    install_packages ca-certificates curl unzip
+
+    # install rust and cargo to build sccache
+    export RUSTUP_HOME=/tmp/rustup
+    export CARGO_HOME=/tmp/cargo
+    curl --retry 3 -sSfL https://sh.rustup.rs -o rustup-init.sh
+    sh rustup-init.sh -y --no-modify-path
+    rm rustup-init.sh
+    export PATH="${CARGO_HOME}/bin:${PATH}"
+    rustup target add "${triple}"
+
+    # download the source code from the latest sccache release
+    td="$(mktemp -d)"
+    pushd "${td}"
+    tag=$(git ls-remote --tags --refs --exit-code \
+        "${url}" \
+        | cut -d/ -f3 \
+        | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+        | sort --version-sort \
+        | tail -n1)
+    curl -LSfs "${url}/archive/refs/tags/${tag}.zip" \
+        -o sccache.zip
+    unzip sccache.zip
+    mv "sccache-${tag//v/}" sccache
+    rm sccache.zip
+
+    # build from source for the desired architecture
+    # you can also use additional features here
+    cd sccache
+    cargo build --release --target "${triple}" \
+        --features=all,"openssl/vendored"
+    cp "target/${triple}/release/sccache" "/usr/bin/sccache"
+
+    # clean up our install
+    rm -r "${RUSTUP_HOME}" "${CARGO_HOME}"
+    purge_packages
+    popd
+    rm -rf "${td}"
+    rm "${0}"
+}
+
+main "${@}"
+```
+
+<h3 id="sccache-dockerfile">Dockerfile</h3>
+
+Next, extend our Dockerfile and build our image, saved as `Dockerfile.${target}`, where `${target}` is replaced by our desired target (such as `x86_64-unknown-linux-musl`).
+
+```Dockerfile
+FROM ghcr.io/cross-rs/${target}:main
+ARG DEBIAN_FRONTEND=noninteractive
+
+COPY sccache.sh /
+RUN /sccache.sh x86_64-unknown-linux-musl
+
+ENV RUSTC_WRAPPER="/usr/bin/sccache"
+```
+
+Build our Docker image with:
+
+```bash
+docker build --tag ${target}:sccache \
+    --file Dockerfile.${target} .
+```
+
+<h3 id="sccache-cross-toml">Cross.toml</h3>
+
+Now, we need to passthrough our environment variables and ensure they're exported when running cross. In `Cross.toml`, define:
+
+```toml
+[target.${target}]
+image = "${target}:sccache"
+
+[build.env]
+passthrough = [
+    "SCCACHE_ERROR_LOG",
+    "SCCACHE_LOG",
+    "SCCACHE_AZURE_CONNECTION_STRING",
+    "SCCACHE_AZURE_BLOB_CONTAINER",
+    "SCCACHE_DIR",
+]
+```
+
+<h3 >Building with sccache</h3>
+
+Finally, we can run cross with our `sccache` environment variables defined using `cross`:
+
+```bash
+SCCACHE_LOG=trace SCCACHE_DIR=/path/to/sccache/cache \
+    cross build --target "${target}" --verbose
 ```
