@@ -23,7 +23,7 @@ For non-GNU targets, use the vendored option by adding the following to your dep
 openssl = { version = "0.10", features = ["vendored"] }
 ```
 
-# sccache Support
+# sccache
 
 sccache support can be done either by `sccache` from source or using a pre-built binary.
 
