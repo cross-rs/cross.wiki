@@ -20,14 +20,13 @@ The `build` key allows you to set global variables, e.g.:
 
 ```toml
 [build]
-xargo = true
-default-target = "x86_64-unknown-linux-gnu"
+xargo = true                                   # enable the use of xargo by default
+default-target = "x86_64-unknown-linux-gnu"    # use this target if none is explicitly provided
 ```
 
 ### `build.env`
 With the `build.env` key you can globally set volumes that should be mounted
 in the Docker container or environment variables that should be passed through.
-
 For example:
 
 ```toml
