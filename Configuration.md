@@ -27,33 +27,34 @@ default-target = "x86_64-unknown-linux-gnu"
 ### `build.env`
 With the `build.env` key you can globally set volumes that should be mounted
 in the Docker container or environment variables that should be passed through.
+
 For example:
 
 ```toml
 [build.env]
-volumes = ["VOL1_ARG", "VOL2_ARG"]
+volumes = ["VOL1_ARG", "VOL2_ARG=/path/to/volume"]
 passthrough = ["VAR1_ARG", "VAR2_ARG=VALUE"]
 ```
 
-Note how in the environment variable passthrough, we can provide a definition for the variable as well. `VAR1_ARG` will be the value on environment variable on the host, while `VAR2_ARG` will be `VALUE`.
+Note how in the environment variable passthrough, we can provide a definition for the variable as well. `VAR1_ARG` will be the value of the environment variable on the host, while `VAR2_ARG` will be `VALUE`. Likewise, the path to the volume for `VOL1_ARG` will be the value of the environment variable on the host, while `VOL2_ARG` will be `/path/to/volume`.
 
 ### `target.TARGET`
 The `target` key allows you to specify parameters for specific compilation targets.
 
 ```toml
 [target.aarch64-unknown-linux-gnu]
-xargo = false
-image = "test-image"
-runner = "custom-runner"
+xargo = false              # disable the use of xargo
+image = "test-image"       # use a different image for the target
+runner = "custom-runner"   # wrapper to run the binary
 ```
 
 ### `target.TARGET.env`
 The `target` key allows you to specify environment variables that should be used for a specific compilation target.
-This is similar to `build.env`, but allows you to be more specific per target.
+This is similar to [build.env](#buildenv), but allows you to be more specific per target.
 
 ```toml
 [target.x86_64-unknown-linux-gnu.env]
-volumes = ["VOL1_ARG", "VOL2_ARG"]
+volumes = ["VOL1_ARG", "VOL2_ARG=/path/to/volume"]
 passthrough = ["VAR1_ARG", "VAR2_ARG=VALUE"]
 ```
 
