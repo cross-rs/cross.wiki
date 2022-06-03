@@ -32,8 +32,10 @@ For example:
 ```toml
 [build.env]
 volumes = ["VOL1_ARG", "VOL2_ARG"]
-passthrough = ["IMPORTANT_ENV_VARIABLES"]
+passthrough = ["VAR1_ARG", "VAR2_ARG=VALUE"]
 ```
+
+Note how in the environment variable passthrough, we can provide a definition for the variable as well. `VAR1_ARG` will be the value on environment variable on the host, while `VAR2_ARG` will be `VALUE`.
 
 ### `target.TARGET`
 The `target` key allows you to specify parameters for specific compilation targets.
@@ -52,7 +54,7 @@ This is similar to `build.env`, but allows you to be more specific per target.
 ```toml
 [target.x86_64-unknown-linux-gnu.env]
 volumes = ["VOL1_ARG", "VOL2_ARG"]
-passthrough = ["IMPORTANT_ENV_VARIABLES"]
+passthrough = ["VAR1_ARG", "VAR2_ARG=VALUE"]
 ```
 
 # Environment Variables
