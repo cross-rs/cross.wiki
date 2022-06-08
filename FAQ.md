@@ -7,6 +7,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
 - [Linking External Libraries](#linking-external-libraries)
 - [Using Debian Repositories](#using-debian-repositories)
+- [Using Bindgen](#using-bindgen)
 - [Newer Linux Versions](#newer-linux-versions)
 - [Github Workflows](#github-workflows)
 
@@ -209,6 +210,16 @@ RUN /install_deb.sh arm64 libgstreamer1.0-dev \
 ```
 
 We can then build our image and use it for our target as shown in [Custom Images](#custom-images). For certain architectures, you may need to use other Debian repositories or more complex logic. See [linux-image.sh](https://github.com/cross-rs/cross/blob/main/docker/linux-image.sh) for code to handle more complex cases.
+
+# Using Bindgen
+
+In order to use bindgen with cross, you must extend the Dockerfile to install `clang-3.9` and `libclang-3.9-dev` (or a later version of clang). An example Dockerfile is:
+
+```Dockerfile
+FROM ghcr.io/cross-rs/armv7-unknown-linux-gnueabihf:main
+
+RUN apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev clang-3.9
+```
 
 # Newer Linux Versions
 
