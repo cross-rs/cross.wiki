@@ -20,6 +20,7 @@ The `build` key allows you to set global variables, e.g.:
 
 ```toml
 [build]
+build-std = false                              # do not build the std library. has precedence over xargo
 xargo = true                                   # enable the use of xargo by default
 default-target = "x86_64-unknown-linux-gnu"    # use this target if none is explicitly provided
 ```
@@ -42,6 +43,7 @@ The `target` key allows you to specify parameters for specific compilation targe
 
 ```toml
 [target.aarch64-unknown-linux-gnu]
+build-std = false          # always build the std library. has precedence over xargo
 xargo = false              # disable the use of xargo
 image = "test-image"       # use a different image for the target
 runner = "custom-runner"   # wrapper to run the binary
@@ -72,6 +74,8 @@ Cross can be further customized by setting certain environment variables.
 - `CROSS_DEBUG`: Print debugging information for cross.
 - `CROSS_COMPATIBILITY_VERSION`: Use older cross behavior (example: `0.2.1`).
 - `QEMU_STRACE`: Get a backtrace of of system calls from “foreign” (non x86_64) binaries when using `cross run`.
+
+All config file options can also be specified using environment variables. For example, setting `CROSS_BUILD_XARGO=1` is identical to setting `build.xargo = true`, and `CROSS_TARGET_AARCH64_UNKNOWN_LINUX_GNU_XARGO=1` is identical to `target.aarch64-unknown-linux-gnu.xargo = true`.
 
 # Cargo Configuration
 
