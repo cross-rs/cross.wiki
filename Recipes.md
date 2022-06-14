@@ -4,6 +4,7 @@ This contains recipes for common logic use cases.
 
 - [OpenSSL](#openssl)
 - [sccache](#sccache)
+- [Using Clang and Software Collections on CentOS7](#using-clang-and-software-collections-on-centos7)
 
 # OpenSSL
 
@@ -192,3 +193,21 @@ Finally, we can run cross with our `sccache` environment variables defined using
 SCCACHE_LOG=trace SCCACHE_DIR=/path/to/sccache/cache \
     cross build --target "${target}" --verbose
 ```
+
+# Using Clang and Software Collections on CentOS7
+
+In order to use Clang on CentOS 7, you must both install the SCL repository, the LLVM toolset, and set the necessary paths to clang and LLVM. A sample Dockerfile is as follows:
+
+```Dockerfile
+FROM ghcr.io/cross-rs/x86_64-unknown-linux-gnu.centos:main
+
+RUN yum update -y && \
+    yum install centos-release-scl -y && \
+    yum install llvm-toolset-7 -y
+
+ENV LIBCLANG_PATH=/opt/rh/llvm-toolset-7/root/usr/lib64/ \
+    LIBCLANG_STATIC_PATH=/opt/rh/llvm-toolset-7/root/usr/lib64/ \
+    CLANG_PATH=/opt/rh/llvm-toolset-7/root/usr/bin/clang
+```
+
+Build this image and use it, as is described extensively in [Custom Images](https://github.com/cross-rs/cross/wiki/FAQ#custom-images).
