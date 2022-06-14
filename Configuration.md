@@ -68,7 +68,7 @@ Cross can be further customized by setting certain environment variables.
 - `NIX_STORE`: The directory for the [Nix store](https://nixos.org/manual/nix/stable/introduction.html) (example: `/nix/store`).
 - `CROSS_CONTAINER_UID`: Set the user identifier for the cross command (example: `1000`).
 - `CROSS_CONTAINER_GID`: Set the group identifier for the cross command (example: `1000`).
-- `CROSS_DOCKER_IN_DOCKER`: Inform cross that it is running inside a container (example: `true`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#docker-in-docker)).
+- `CROSS_CONTAINER_IN_CONTAINER`: Inform cross that it is running inside a container (example: `true`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#docker-in-docker)).
 - `CROSS_CONTAINER_OPTS`: Additional arguments to provide to the container engine during `$engine run` (example: `--env MYVAR=1` where `engine=docker`).
 - `CROSS_CONFIG`: Specify cross config behavior (see [Config File](#config-file)).
 - `CROSS_DEBUG`: Print debugging information for cross.
