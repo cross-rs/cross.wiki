@@ -199,7 +199,7 @@ SCCACHE_LOG=trace SCCACHE_DIR=/path/to/sccache/cache \
 In order to use Clang on CentOS 7, you must both install the SCL repository, the LLVM toolset, and set the necessary paths to clang and LLVM. A sample Dockerfile is as follows:
 
 ```Dockerfile
-FROM ghcr.io/cross-rs/x86_64-unknown-linux-gnu.centos:main
+FROM ghcr.io/cross-rs/x86_64-unknown-linux-gnu:main-centos
 
 RUN yum update -y && \
     yum install centos-release-scl -y && \
