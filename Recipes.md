@@ -8,7 +8,15 @@ This contains recipes for common logic use cases.
 
 # OpenSSL
 
-You can either use the vendored or system packages for the [openssl](https://crates.io/crates/openssl) crate. In order to use the system packages, see. 
+You can either use the vendored or system packages for the [openssl](https://crates.io/crates/openssl) crate.
+
+## Vendored
+
+Use the vendored feature of the openssl crate by adding the following to your dependencies in `Cargo.toml`:
+
+```toml
+openssl = { version = "0.10", features = ["vendored"] }
+```
 
 ## Pre-build
 
@@ -31,13 +39,6 @@ RUN apt-get update && apt-get install --assume-yes libssl-dev:arm64
 
 Build this image and use it, as is described extensively in [Custom Images](https://github.com/cross-rs/cross/wiki/FAQ#custom-images).
 
-## Non-GNU targets
-
-For non-GNU targets, use the vendored option by adding the following to your dependencies in `Cargo.toml`:
-
-```toml
-openssl = { version = "0.10", features = ["vendored"] }
-```
 
 # sccache
 
