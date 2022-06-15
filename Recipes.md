@@ -8,7 +8,20 @@ This contains recipes for common logic use cases.
 
 # OpenSSL
 
-You can either use the vendored or system packages for the [openssl](https://crates.io/crates/openssl) crate. In order to use the system packages, see. A sample Dockerfile for `aarch64` is:
+You can either use the vendored or system packages for the [openssl](https://crates.io/crates/openssl) crate. In order to use the system packages, see. 
+
+## Pre-build
+
+To install OpenSSL in an image with `apt-get` available add the following to your [Cross configuration](https://github.com/cross-rs/cross/wiki/Configuration):
+
+```toml
+[target.x86_64-unknown-linux-gnu]
+pre-build = ["dpkg --add-architecture arm64", "apt-get update && apt-get install --assume-yes libssl-dev:arm64"]
+```
+
+## Custom dockerfile
+
+A sample Dockerfile for `aarch64` with OpenSSL support is:
 
 ```Dockerfile
 FROM ghcr.io/cross-rs/aarch64-unknown-linux-gnu:edge
@@ -17,6 +30,8 @@ RUN apt-get update && apt-get install --assume-yes libssl-dev:arm64
 ```
 
 Build this image and use it, as is described extensively in [Custom Images](https://github.com/cross-rs/cross/wiki/FAQ#custom-images).
+
+## Non-GNU targets
 
 For non-GNU targets, use the vendored option by adding the following to your dependencies in `Cargo.toml`:
 
