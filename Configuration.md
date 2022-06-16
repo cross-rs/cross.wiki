@@ -3,6 +3,7 @@ Documentation for how to configure cross through config files and environment va
 **Table of Contents**
 
 - [Config File](#config-file)
+- [Custom Images](#custom-images)
 - [Environment Variables](#environment-variables)
 - [Cargo Configuration](#cargo-configuration)
 - [Unstable Features](#unstable-features)
@@ -23,6 +24,10 @@ The `build` key allows you to set global variables, e.g.:
 build-std = false                              # do not build the std library. has precedence over xargo
 xargo = true                                   # enable the use of xargo by default
 default-target = "x86_64-unknown-linux-gnu"    # use this target if none is explicitly provided
+pre-build = [                                  # additional commands to run prior to building the package
+    "dpkg --add-architecture $CROSS_DEB_ARCH", 
+    "apt-get update && apt-get --assume-yes install libssl-dev:$CROSS_DEB_ARCH"
+]                 
 ```
 
 ### `build.env`
@@ -37,6 +42,24 @@ passthrough = ["VAR1_ARG", "VAR2_ARG=VALUE"]
 ```
 
 Note how in the environment variable passthrough, we can provide a definition for the variable as well. `VAR1_ARG` will be the value of the environment variable on the host, while `VAR2_ARG` will be `VALUE`. Likewise, the path to the volume for `VOL1_ARG` will be the value of the environment variable on the host, while `VOL2_ARG` will be `/path/to/volume`.
+
+### `build.dockerfile`
+
+The `build.dockerfile` key lets you provide a custom Docker image for **all** targets, except those specified `target.TARGET.dockerfile`. You probably do not mean to use this. The value can be provided as either a table or a string. If `build.dockerfile` is set to a string, it's equivalent to setting `build.dockerfile.file` to that value. For example, using only a string:
+
+```toml
+[build]
+dockerfile = "./Dockerfile"
+```
+
+Or using a table:
+
+```toml
+[build.dockerfile]
+file = "./Dockerfile"         # the dockerfile to use relative to the `Cargo.toml`
+context = "."                 # the context folder to build the script in. defaults to `.`
+build-args = { ARG1 = "foo" } # https://docs.docker.com/engine/reference/builder/#arg
+```
 
 ### `target.TARGET`
 The `target` key allows you to specify parameters for specific compilation targets.
@@ -58,6 +81,38 @@ This is similar to [build.env](#buildenv), but allows you to be more specific pe
 volumes = ["VOL1_ARG", "VOL2_ARG=/path/to/volume"]
 passthrough = ["VAR1_ARG", "VAR2_ARG=VALUE"]
 ```
+
+### `target.TARGET.dockerfile`
+
+The `target.(...).dockerfile` key lets you provide a custom Docker image for the given target. The value can be provided as either a table or a string. If `target.TARGET.dockerfile` is set to a string, it's equivalent to setting `target.(...).dockerfile.file` to that value. For example, using only a string:
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+dockerfile = "./Dockerfile"
+```
+
+Or using a table:
+
+```toml
+[target.aarch64-unknown-linux-gnu.dockerfile]
+file = "./Dockerfile"         # the dockerfile to use relative to the `Cargo.toml`
+context = "."                 # the context folder to build the script in. defaults to `.`
+build-args = { ARG1 = "foo" } # https://docs.docker.com/engine/reference/builder/#arg
+```
+
+# Custom Images
+
+Custom images generated from config `dockerfile` or `pre-build` keys will export `CROSS_DEB_ARCH`, which allows you to install packages from Ubuntu/Debian repositories without having to specify the exact architecture. For example, to install `OpenSSL` for the target, you can do:
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+pre-build = [
+  "dpkg --add-architecture $CROSS_DEB_ARCH", 
+  "apt-get update && apt-get --assume-yes install libssl-dev:$CROSS_DEB_ARCH"
+]
+```
+
+Here, `CROSS_DEB_ARCH` will automatically evaluate to `arm64`, without you having to explicitly provide it.
 
 # Environment Variables
 
