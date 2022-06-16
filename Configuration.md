@@ -73,7 +73,9 @@ Cross can be further customized by setting certain environment variables.
 - `CROSS_CONFIG`: Specify cross config behavior (see [Config File](#config-file)).
 - `CROSS_DEBUG`: Print debugging information for cross.
 - `CROSS_COMPATIBILITY_VERSION`: Use older cross behavior (example: `0.2.1`).
+- `CROSS_CUSTOM_TOOLCHAIN`: Specify that rustup is using a custom toolchain, and therefore should not try to add targets/install components. Useful with [cargo-bisect-rustc](https://github.com/rust-lang/cargo-bisect-rustc).
 - `QEMU_STRACE`: Get a backtrace of of system calls from “foreign” (non x86_64) binaries when using `cross run`.
+- `CARGO_BUILD_TARGET`: Sets the default target, similar to specifying `--target`.
 
 All config file options can also be specified using environment variables. For example, setting `CROSS_BUILD_XARGO=1` is identical to setting `build.xargo = true`, and `CROSS_TARGET_AARCH64_UNKNOWN_LINUX_GNU_XARGO=1` is identical to `target.aarch64-unknown-linux-gnu.xargo = true`.
 
