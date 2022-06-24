@@ -10,7 +10,9 @@ Documentation for how to configure cross through config files and environment va
 
 # Config File
 
-You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior. 
+You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior. You can also use `package.metadata.cross.KEY` in `Cargo.toml`, and the priority of settings is environment variables override `Cross.toml` options, which override `Cargo.toml` options.
+
+For example, the `[build]` table in `Cross.toml` is identical to setting `[package.metadata.cross.build]` in `Cargo.toml`.
 
 ## Format
 
@@ -129,6 +131,7 @@ Cross can be further customized by setting certain environment variables.
 - `CROSS_DEBUG`: Print debugging information for cross.
 - `CROSS_COMPATIBILITY_VERSION`: Use older cross behavior (example: `0.2.1`).
 - `CROSS_CUSTOM_TOOLCHAIN`: Specify that rustup is using a custom toolchain, and therefore should not try to add targets/install components. Useful with [cargo-bisect-rustc](https://github.com/rust-lang/cargo-bisect-rustc).
+- `CROSS_REMOTE`: Inform cross it is using a remote container engine, and use data volumes rather than local bind mounts. See [Remote](https://github.com/cross-rs/cross/wiki/Remote) for more information using remote container engines.
 - `QEMU_STRACE`: Get a backtrace of of system calls from “foreign” (non x86_64) binaries when using `cross run`.
 - `CARGO_BUILD_TARGET`: Sets the default target, similar to specifying `--target`.
 
