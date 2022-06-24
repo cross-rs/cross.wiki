@@ -4,6 +4,7 @@ Documentation for how to use Docker with remote container engines.
 - [Getting Started](#getting-started)
 - [Data Volumes](#data-volumes)
 - [Managing Data](#managing-data)
+- [Private Dependencies](#private-dependencies)
 
 # Getting Started
 
@@ -64,3 +65,13 @@ $ cross-util containers list
 # stop and remove all hanging containers
 $ cross-util containers remove-all
 ```
+
+# Private Dependencies
+
+Note that for private dependencies, you will need to copy over the cargo registry, since it uses the host toolchain, and might only support single-use volumes (this has not been extensively tested):
+
+```bash
+CROSS_REMOTE_COPY_REGISTRY=1 CROSS_REMOTE=1 cross build --target arm-unknown-linux-gnueabihf
+```
+
+This is because the private dependencies are downloaded locally (to the host registry), and therefore must be updated remotely, which will not have access to SSH keys or other information inside the container.
