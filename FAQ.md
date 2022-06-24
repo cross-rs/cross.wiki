@@ -10,6 +10,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Using Bindgen](#using-bindgen)
 - [Newer Linux Versions](#newer-linux-versions)
 - [Github Workflows](#github-workflows)
+- [Managing Images](#managing-images)
 
 # Custom Images
 
@@ -271,4 +272,19 @@ jobs:
           use-cross: true
           command: test
           args: --target ${{matrix.target}}
+```
+
+# Managing Images
+
+Due to the large storage requirements of cross images, we provide utilities to list and remove images associated with cross. Images can be listed and removed with `cross-util`:
+
+```bash
+# list all images created by cross
+$ cross-util images list
+# a dry-run of removing all images created by cross
+$ cross-util images remove
+# remove all images created by cross
+$ cross-util images remove --execute
+# remove all images for the given target created by cross
+$ cross-util images remove arm-unknown-linux-gnueabihf --execute
 ```
