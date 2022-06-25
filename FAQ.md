@@ -10,6 +10,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Using Bindgen](#using-bindgen)
 - [Newer Linux Versions](#newer-linux-versions)
 - [Github Workflows](#github-workflows)
+- [Gitlab CI](#gitlab-ci)
 - [Managing Images](#managing-images)
 
 # Custom Images
@@ -272,6 +273,27 @@ jobs:
           use-cross: true
           command: test
           args: --target ${{matrix.target}}
+```
+
+# Gitlab CI
+
+Gitlab CI uses a remote docker build, which requires the use of [cross remote](). A sample `.gitlab-ci.yml` file as as follows:
+
+```yaml
+variables:
+    # the host where the docker instance is running
+    DOCKER_HOST: tcp://docker:2375/
+    # use for much faster builds
+    DOCKER_DRIVER: overlay2
+    # ensure cross knows it's running remotely
+    CROSS_REMOTE: 1
+
+services:
+    - docker:18.09-dind
+
+armv6:
+    script:
+        - cross test --target arm-unknown-linux-gnueabihf
 ```
 
 # Managing Images
