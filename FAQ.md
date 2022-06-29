@@ -231,8 +231,7 @@ Due to backwards compatibility, `cross` uses older images and repositories for b
 # Clone our repository
 git clone --single-branch --depth 1 --branch increment_versions https://github.com/Alexhuszagh/cross
 cd cross
-export TARGET=... # Where target is the target provided to cross, for example: aarch64-unknown-linux-gnu
-./build-docker-image.sh $TARGET
+cargo build-docker-image $TARGET # Where target is the target provided to cross, for example: aarch64-unknown-linux-gnu
 ```
 
 These images will be tagged as `ghcr.io/cross-rs/$TARGET:local`. If you would like to use the image on another machine, you can [tag](https://docs.docker.com/engine/reference/commandline/image_tag/) and [push](https://docs.docker.com/engine/reference/commandline/image_push/) the new images. Then, update `Cross.toml` to use the desired target.
