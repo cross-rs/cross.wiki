@@ -24,7 +24,10 @@ To install OpenSSL in an image with `apt-get` available add the following to you
 
 ```toml
 [target.x86_64-unknown-linux-gnu]
-pre-build = ["dpkg --add-architecture arm64", "apt-get update && apt-get install --assume-yes libssl-dev:arm64"]
+pre-build = [
+    "dpkg --add-architecture $CROSS_DEB_ARCH",
+    "apt-get update && apt-get install --assume-yes libssl-dev:$CROSS_DEB_ARCH"
+]
 ```
 
 ## Custom dockerfile
