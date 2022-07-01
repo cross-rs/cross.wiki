@@ -118,11 +118,11 @@ For example in case you want use Podman, you can set `CROSS_CONTAINER_ENGINE=pod
 
 # Linking External Libraries
 
-Some rust projects depend on external libraries, which are not provided in the pre-built containers. For information on how to create, build, and use custom images, see [Custom Images](#custom-images). For example, a Dockerfile containing ALSA Development files for an `arm-unknown-linux-gnueabihf` target would be as follows:
+Some rust projects depend on external libraries, which are not provided in the pre-built containers. For information on how to create, build, and use custom images, see [Custom Images](#custom-images). For example, a Dockerfile containing ALSA Development files for an `armv7-unknown-linux-gnueabihf` target would be as follows:
 
 ```Dockerfile
 # base pre-built cross image
-FROM ghcr.io/cross-rs/arm-unknown-linux-gnueabihf:latest
+FROM ghcr.io/cross-rs/armv7-unknown-linux-gnueabihf:latest
 
 # add our foreign architecture and install our dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends apt-utils
@@ -130,71 +130,14 @@ RUN dpkg --add-architecture armhf
 RUN apt-get update && apt-get -y install libasound2-dev:armhf
 
 # add our linker search paths and link arguments
-ENV CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARM_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
+ENV CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
 ```
+
+A complete project linking to `libdbus` can be found [here](https://github.com/cross-rs/wiki_assets/tree/main/FAQ/dbus).
 
 # Using Debian Repositories
 
-More packages for other architectures can be found in Debian repositories rather than Ubuntu. To install packages from Debian repositories (buster in the example below), you can extend the pre-built Docker images as follows. First, save the following file to `install_deb.sh`, and make sure it's executable (`chmod +x install_deb.sh`).
-
-```bash
-#!/bin/bash
-set -x
-set -euo pipefail
-
-arch="${1}"
-shift
-
-# need to install certain local dependencies
-export DEBIAN_FRONTEND=noninteractive
-apt-get update
-apt-get install --assume-yes --no-install-recommends \
-  ca-certificates \
-  curl \
-  cpio \
-  sharutils \
-  gnupg
-
-# get our debian sources
-debsource="deb http://http.debian.net/debian/ buster main"
-debsource="${debsource}\ndeb http://security.debian.org/ buster/updates main"
-
-# temporarily use debian sources rather than ubuntu.
-mv /etc/apt/sources.list /etc/apt/sources.list.bak
-echo -e "${debsource}" > /etc/apt/sources.list
-
-dpkg --add-architecture "${arch}" || echo "foreign-architecture ${arch}" \
-  > /etc/dpkg/dpkg.cfg.d/multiarch
-
-# Add Debian keys.
-curl --retry 3 -sSfL 'https://ftp-master.debian.org/keys/archive-key-{7.0,8,9,10}.asc' -O
-curl --retry 3 -sSfL 'https://ftp-master.debian.org/keys/archive-key-{8,9,10}-security.asc' -O
-curl --retry 3 -sSfL 'https://ftp-master.debian.org/keys/release-{7,8,9,10}.asc' -O
-curl --retry 3 -sSfL 'https://www.ports.debian.org/archive_{2020,2021,2022}.key' -O
-
-for key in *.asc *.key; do
-  apt-key add "${key}"
-  rm "${key}"
-done
-
-# allow apt-get to retry downloads
-echo 'APT::Acquire::Retries "3";' > /etc/apt/apt.conf.d/80-retries
-
-apt-get update
-for dep in $@; do
-  apt-get install "${dep}:${arch}" --assume-yes
-done
-
-# restore our old sources list
-mv -f /etc/apt/sources.list.bak /etc/apt/sources.list
-if [ -f /etc/dpkg/dpkg.cfg.d/multiarch.bak ]; then
-    mv /etc/dpkg/dpkg.cfg.d/multiarch.bak /etc/dpkg/dpkg.cfg.d/multiarch
-fi
-
-# can fail if arch is used (amd64 and/or i386)
-dpkg --remove-architecture "${arch}" || true
-apt-get update
-```
+More packages for other architectures can be found in Debian repositories rather than Ubuntu. To install packages from Debian repositories (buster in the example below), you can extend the pre-built Docker images as follows. First, save this [file](https://github.com/cross-rs/wiki_assets/blob/main/FAQ/Debian%20Repositories/install-deb.sh) to `install_deb.sh`, and make sure it's executable (`chmod +x install_deb.sh`).
 
 Next, extend our Dockerfile with the custom logic (this uses `aarch64-unknown-linux-gnu`, but most architectures work):
 
