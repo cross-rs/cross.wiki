@@ -45,7 +45,7 @@ Build this image and use it, as is described extensively in [Custom Images](http
 
 # sccache
 
-sccache support can be done either by `sccache` from source or using a pre-built binary.
+sccache support can be done either by `sccache` from source or using a pre-built binary. See [sccache](https://github.com/cross-rs/wiki_assets/tree/main/Recipes/sccache) for a working project using pre-build hooks.
 
 1. Create a script to [install](#sccache-install-script) sccache in the image, either from a [pre-built binary](#sccache-prebuilt-binary) or [from source](#sccache-from-source).
 2. Extend a [Dockerfile](#sccache-dockerfile) to install sccache in the image.
