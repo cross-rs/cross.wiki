@@ -118,7 +118,7 @@ Here, `CROSS_DEB_ARCH` will automatically evaluate to `arm64`, without you havin
 
 # Environment Variables
 
-Cross can be further customized by setting certain environment variables.
+Cross can be further customized by setting certain environment variables. In-depth documentation with examples can be found [here](https://github.com/cross-rs/wiki_assets/blob/main/Configuration/crossrc.bash_aliases).
 
 - `CROSS_CONTAINER_ENGINE`: The container engine to run cross in. Defaults to `docker` then `podman`, whichever is found first (example: `docker`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#explicitly-choose-the-container-engine)).
 - `XARGO_HOME`: Home for [xargo](https://github.com/japaric/xargo) (example: `~/.xargo`).
@@ -127,7 +127,7 @@ Cross can be further customized by setting certain environment variables.
 - `CROSS_CONTAINER_GID`: Set the group identifier for the cross command (example: `1000`).
 - `CROSS_CONTAINER_IN_CONTAINER`: Inform cross that it is running inside a container (example: `true`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#docker-in-docker)).
 - `CROSS_CONTAINER_OPTS`: Additional arguments to provide to the container engine during `$engine run` (example: `--env MYVAR=1` where `engine=docker`).
-- `CROSS_CONFIG`: Specify cross config behavior (see [Config File](#config-file)).
+- `CROSS_CONFIG`: Specify the path to the `cross` config file (see [Config File](#config-file)).
 - `CROSS_DEBUG`: Print debugging information for cross.
 - `CROSS_COMPATIBILITY_VERSION`: Use older cross behavior (example: `0.2.1`).
 - `CROSS_CUSTOM_TOOLCHAIN`: Specify that rustup is using a custom toolchain, and therefore should not try to add targets/install components. Useful with [cargo-bisect-rustc](https://github.com/rust-lang/cargo-bisect-rustc).
