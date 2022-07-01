@@ -8,7 +8,7 @@ This contains recipes for common logic use cases.
 
 # OpenSSL
 
-You can either use the vendored or system packages for the [openssl](https://crates.io/crates/openssl) crate.
+You can either use the vendored or system packages for the [openssl](https://crates.io/crates/openssl) crate. See [openssl-certs](https://github.com/cross-rs/wiki_assets/tree/main/Recipes/openssl-certs) for a working project.
 
 ## Vendored
 
