@@ -10,7 +10,7 @@ Documentation for how to configure cross through config files and environment va
 
 # Config File
 
-You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior. You can also use `package.metadata.cross.KEY` in `Cargo.toml`, and the priority of settings is environment variables override `Cross.toml` options, which override `Cargo.toml` options.
+You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior. You can also use `package.metadata.cross.KEY` in `Cargo.toml`, and the priority of settings is environment variables override `Cross.toml` options, which override `Cargo.toml` options. An annotated examples of both [Cross.toml](https://github.com/cross-rs/wiki_assets/blob/main/Configuration/Cross.toml) and [Cargo.toml](https://github.com/cross-rs/wiki_assets/blob/main/Configuration/Cargo.toml) are provided
 
 For example, the `[build]` table in `Cross.toml` is identical to setting `[package.metadata.cross.build]` in `Cargo.toml`.
 
