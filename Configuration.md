@@ -134,6 +134,7 @@ Cross can be further customized by setting certain environment variables.
 - `CROSS_REMOTE`: Inform cross it is using a remote container engine, and use data volumes rather than local bind mounts. See [Remote](https://github.com/cross-rs/cross/wiki/Remote) for more information using remote container engines.
 - `QEMU_STRACE`: Get a backtrace of of system calls from “foreign” (non x86_64) binaries when using `cross run`.
 - `CARGO_BUILD_TARGET`: Sets the default target, similar to specifying `--target`.
+- `CROSS_ROOTLESS_CONTAINER_ENGINE`: Specify whether to container engine runs as root or is rootless. If set to `auto` or not provided, it assumes docker runs as root and all other container engines are rootless.
 
 All config file options can also be specified using environment variables. For example, setting `CROSS_BUILD_XARGO=1` is identical to setting `build.xargo = true`, and `CROSS_TARGET_AARCH64_UNKNOWN_LINUX_GNU_XARGO=1` is identical to `target.aarch64-unknown-linux-gnu.xargo = true`.
 
