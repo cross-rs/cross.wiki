@@ -71,7 +71,7 @@ The `target` key allows you to specify parameters for specific compilation targe
 build-std = false          # always build the std library. has precedence over xargo
 xargo = false              # disable the use of xargo
 image = "test-image"       # use a different image for the target
-runner = "custom-runner"   # wrapper to run the binary
+runner = "qemu-user"       # wrapper to run the binary (must be `qemu-system`, `qemu-user`, or `native`).
 ```
 
 ### `target.TARGET.env`
