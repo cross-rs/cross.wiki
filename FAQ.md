@@ -13,6 +13,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Gitlab CI](#gitlab-ci)
 - [Managing Images](#managing-images)
 - [Customizing Runners](#customizing-runners)
+- [OpenSSL Missing](#openssl-missing)
 
 # Custom Images
 
@@ -276,3 +277,7 @@ However, this may not be enough flexibility, and you may wish to provide your ow
 $ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -cpu cortex-a72"
 $ cross run --target aarch64-unknown-linux-gnu
 ```
+
+# OpenSSL Missing
+
+Why isn't OpenSSL installed? Maintaining images with OpenSSL proved to be a source of numerous bugs (see #229 and #332), and only some images provide OpenSSL to begin with. Since the [openssl crate](https://crates.io/crates/openssl) provides a vendored copy, there's good ways of installed an OpenSSL dependency for rust packages, and we provide a [recipe](https://github.com/cross-rs/cross/wiki/Recipes#openssl) for doing so. If OpenSSL is needed as a dependency for other C/C++ libraries, we document how to install and link to [external libraries](https://github.com/cross-rs/cross/wiki/FAQ#linking-external-libraries).
