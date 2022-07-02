@@ -79,6 +79,8 @@ This is because the private dependencies are downloaded locally (to the host reg
 
 # Environment Variables
 
+Remote build behavior can be further customized by environment variables provided to the build command.
+
 - `CROSS_REMOTE`: Inform cross it is using a remote container engine, and use data volumes rather than local bind mounts. 
 - `CROSS_REMOTE_COPY_REGISTRY`: Copy the `cargo` registry and git directories. Is needed to support  private SSH dependencies.
 - `CROSS_REMOTE_COPY_CACHE`: Copy all directories, even those containing `CACHETAG.DIR` (a cache directory [tag](https://bford.info/cachedir/)).
