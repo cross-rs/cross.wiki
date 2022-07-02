@@ -12,6 +12,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Github Workflows](#github-workflows)
 - [Gitlab CI](#gitlab-ci)
 - [Managing Images](#managing-images)
+- [Customizing Runners](#customizing-runners)
 
 # Custom Images
 
@@ -251,4 +252,27 @@ $ cross-util images remove
 $ cross-util images remove --execute
 # remove all images for the given target created by cross
 $ cross-util images remove arm-unknown-linux-gnueabihf --execute
+```
+
+# Customizing Runners
+
+By default, `cross` runs native binaries without emulation, and non-native binaries using Qemu, WINE, or some other runner. However, it may not be desirable to run the binary natively in all cases: for example, code that runs on x86_64 for an i586 may not be valid on a real CPU. Therefore, we support 2 different ways of customizing the runners:
+
+**Cross Target Runner**
+
+See [configuration](https://github.com/cross-rs/cross/wiki/Configuration#targettarget) for more details. A custom runner for cross can be provided via `target.(...).runner`, and can be `qemu-system`, `qemu-user`, or `native`. This can also be provided via the `CROSS_TARGET_${TARGET}_RUNNER` environment variable.
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+runner = "qemu-user"
+```
+
+**Cargo Target Runner**
+
+However, this may not be enough flexibility, and you may wish to provide your own wrapper, or test running on a specific CPU. In this case, you can provide `CARGO_TARGET_${TARGET}_RUNNER` (which will allow any command, or sequence of arguments, and override `CROSS_TARGET_${TARGET}_RUNNER`).
+
+```bash
+# run binaries on the cortex-a72 when targeting `aarch64-unknown-linux-gnu`.
+$ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -cpu cortex-a72"
+$ cross run --target aarch64-unknown-linux-gnu
 ```
