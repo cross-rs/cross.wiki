@@ -5,6 +5,7 @@ Documentation for how to use Docker with remote container engines.
 - [Data Volumes](#data-volumes)
 - [Managing Data](#managing-data)
 - [Private Dependencies](#private-dependencies)
+- [Environment Variables](#environment-variables)
 
 # Getting Started
 
@@ -75,3 +76,10 @@ CROSS_REMOTE_COPY_REGISTRY=1 CROSS_REMOTE=1 cross build --target arm-unknown-lin
 ```
 
 This is because the private dependencies are downloaded locally (to the host registry), and therefore must be updated remotely, which will not have access to SSH keys or other information inside the container.
+
+# Environment Variables
+
+- `CROSS_REMOTE`: Inform cross it is using a remote container engine, and use data volumes rather than local bind mounts. 
+- `CROSS_REMOTE_COPY_REGISTRY`: Copy the `cargo` registry and git directories. Is needed to support  private SSH dependencies.
+- `CROSS_REMOTE_COPY_CACHE`: Copy all directories, even those containing `CACHETAG.DIR` (a cache directory [tag](https://bford.info/cachedir/)).
+- `CROSS_REMOTE_SKIP_BUILD_ARTIFACTS`: Do not copy any generated build artifacts back to the host after finishing the build. If using persistent data volumes, the artifacts will remain in the volume.
