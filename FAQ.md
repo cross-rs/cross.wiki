@@ -14,6 +14,8 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Managing Images](#managing-images)
 - [Customizing Runners](#customizing-runners)
 - [OpenSSL is Not Installed](#openssl-is-not-installed)
+- [macOS Host](#macos-host)
+- [Using Lima (NerdCTL)](#using-lima-nerdctl)
 
 # Custom Images
 
@@ -221,7 +223,7 @@ jobs:
 
 # Gitlab CI
 
-Gitlab CI uses a remote docker build, which requires the use of [cross remote](). A sample `.gitlab-ci.yml` file as as follows:
+Gitlab CI uses a remote docker build, which requires the use of [cross remote](https://github.com/cross-rs/cross/wiki/Remote). A sample `.gitlab-ci.yml` file as as follows:
 
 ```yaml
 variables:
@@ -281,3 +283,36 @@ $ cross run --target aarch64-unknown-linux-gnu
 # OpenSSL is Not Installed
 
 Why isn't OpenSSL installed? Maintaining images with OpenSSL proved to be a source of numerous bugs (see [#229](https://github.com/cross-rs/cross/issues/229) and [#332](https://github.com/cross-rs/cross/pull/322)), and only some images provide OpenSSL to begin with. Since the [openssl crate](https://crates.io/crates/openssl) provides a vendored copy, there's good ways of installed an OpenSSL dependency for rust packages, and we provide a [recipe](https://github.com/cross-rs/cross/wiki/Recipes#openssl) for doing so. If OpenSSL is needed as a dependency for other C/C++ libraries, we document how to install and link to [external libraries](https://github.com/cross-rs/cross/wiki/FAQ#linking-external-libraries).
+
+# macOS Host
+
+There are a few known issues running `cross` on macOS. The simplest solution is to use Docker itself, which supports all desired features and has no known, macOS-specific issues. If you wish to use another container engine, such as Podman or Lima, the following issues are present:
+1. Lima and Podman both cannot mount directories in `/tmp`.
+2. Podman cannot use bind mounts, and must use [remote cross](https://github.com/cross-rs/cross/wiki/Remote) since data volumes work.
+3. Podman and Lima do not support SELinux labels (the former errors, the latter warns), which we use with bind mounts.
+
+# Using Lima (NerdCTL)
+
+Lima has a few specific issues due to a lack of compatibility with Docker's CLI interface. First, Lima by default only makes the `/tmp/lima` directory writable, meaning you must modify its configurations prior to running cross to ensure it works. Due to the beta nature of Lima and the risk of deleting your files, only make the specific directories you require for your project writable. To edit the Lima configurations, run:
+
+```bash
+$ limactl edit
+```
+
+Inside, ensure the following values are set:
+
+```yaml
+mounts:
+# this should be the directory provided by `CARGO_HOME`, or `~/.cargo`
+- location: "~/.cargo"
+  writable: true
+# this should be the directory provided by `XARGO_HOME`, or `~/.xargo`
+- location: "~/.xargo"
+  writable: true
+
+# Also, the project directory (the workspace root), and additional 
+# mounted volumes that need write access, and the target directory
+# must all be writable. If not, `cross` will fail.
+```
+
+Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER_NAMESPACE=none` must be set to disable user namespace remapping.
