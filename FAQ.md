@@ -315,4 +315,4 @@ mounts:
 # must all be writable. If not, `cross` will fail.
 ```
 
-Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER_NAMESPACE=none` must be set to disable user namespace remapping.
+Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER_NAMESPACE=none` must be set to disable user namespace remapping. Using Lima (as of nerdctl 0.21) is non-trivial and therefore not recommended.
