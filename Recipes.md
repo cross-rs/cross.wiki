@@ -14,7 +14,7 @@ You can either use the vendored or system packages for the [openssl](https://cra
 
 Use the vendored feature of the openssl crate by adding the following to your dependencies in `Cargo.toml`:
 
-```toml
+```toml,cargo
 openssl = { version = "0.10", features = ["vendored"] }
 ```
 
