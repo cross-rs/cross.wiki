@@ -8,6 +8,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Linking External Libraries](#linking-external-libraries)
 - [Using Debian Repositories](#using-debian-repositories)
 - [Using Bindgen](#using-bindgen)
+- [Installing Clang](#installing-clang)
 - [Newer Linux Versions](#newer-linux-versions)
 - [Github Workflows](#github-workflows)
 - [Gitlab CI](#gitlab-ci)
@@ -169,6 +170,19 @@ FROM ghcr.io/cross-rs/armv7-unknown-linux-gnueabihf:main
 
 RUN apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev clang-3.9
 ```
+
+# Installing Clang
+
+When installing `clang` for a custom image, you must install it for the host and not for the target architecture. Doing so will uninstall the GCC cross-compiler, and therefore prevent cross from compiling for that architecture. For example, the following code is wrong:
+
+```Dockerfile
+FROM ghcr.io/cross-rs/armv7-unknown-linux-gnueabihf:main
+
+RUN dpkg --add-architecture armhf
+RUN apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev:armhf clang-3.9:armhf
+```
+
+If you are using bindgen, see the [Using Bindgen](#using-bindgen) section.
 
 # Newer Linux Versions
 
