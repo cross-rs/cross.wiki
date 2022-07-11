@@ -182,7 +182,7 @@ RUN dpkg --add-architecture armhf
 RUN apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev:armhf clang-3.9:armhf
 ```
 
-If you are using bindgen, see the [Using Bindgen](#using-bindgen) section.
+By default, newer images will error if you try to install packages conflicting with our toolchains, saying there is no valid installation candidate. If you are using bindgen, see the [Using Bindgen](#using-bindgen) section.
 
 # Newer Linux Versions
 
