@@ -41,11 +41,9 @@ Once `cross` is installed, you need a container engine and you can start cross-c
 
 # Installing A Container Engine
 
-On Windows and macOS, we generally recommend you use Docker unless you know what you're doing. [Docker Desktop](https://www.docker.com/products/docker-desktop/) install instructions can be found at the above link. On Linux, you can either install via [Docker Engine](https://docs.docker.com/engine/install/ubuntu/), [Docker Desktop](https://docs.docker.com/desktop/install/linux-install/) or [Podman](https://podman.io/getting-started/installation). We generally recommend Podman, since it runs rootless by default. If you choose to use Docker, make sure you add users to the [docker group](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user) so it can be run without `sudo` (note that this has security implications) or use [rootless](https://docs.docker.com/engine/security/rootless/) Docker.
+On Windows and macOS, we generally recommend you use Docker unless you know what you're doing. [Docker Desktop](https://www.docker.com/products/docker-desktop/) install instructions can be found [here](https://www.docker.com/products/docker-desktop/). On Linux, you can either install via [Docker Engine](https://docs.docker.com/engine/install/ubuntu/), [Docker Desktop](https://docs.docker.com/desktop/install/linux-install/) or [Podman](https://podman.io/getting-started/installation). We generally recommend Podman, since it runs rootless by default. If you choose to use Docker, make sure you add users to the [docker group](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user) so it can be run without `sudo` (note that this has security implications) or use [rootless](https://docs.docker.com/engine/security/rootless/) Docker.
 
-If you use Docker Desktop for Windows, you will need to follow these [installation instructions](https://docs.microsoft.com/en-us/windows/wsl/install) to ensure the WSL2 backend is installed and up-and-running.
-
-Once your container engine is installed, you can check it's running via:
+Once your container engine is installed, you can check that it is running via:
 
 ```bash
 # or us podman, if installed
