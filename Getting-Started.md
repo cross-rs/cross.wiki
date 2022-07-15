@@ -61,7 +61,7 @@ $ cross run --target aarch64-unknown-linux-gnu
    Compiling hello v0.1.0 (/project)
     Finished dev [unoptimized + debuginfo] target(s) in 0.64s
      Running `/linux-runner aarch64 /target/aarch64-unknown-linux-gnu/debug/hello`
-Hello, world! c6a9ed3a2fb0
+Hello, world!
 ```
 
 This will automatically install the Rust target required and the Docker image containing the toolchain to cross-compile your target.
