@@ -33,8 +33,8 @@ Once `cargo` is installed via `rustup`, and the necessary additional tools are p
 
 ```bash
 cargo install cross
-# Optionally, if you have bininstall, you can install via pre-built binary
-cargo bininstall cross
+# Optionally, if you have cargo-binstall, you can install via pre-built binary
+cargo binstall cross
 ```
 
 Once `cross` is installed, you need a container engine and you can start cross-compiling.
