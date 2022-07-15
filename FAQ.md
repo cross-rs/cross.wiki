@@ -24,6 +24,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
   - [Running BSD Tests](#running-bsd-tests)
+  - [Android Test Support](#android-test-support)
 
 # Container Engines
 
@@ -360,3 +361,7 @@ $ cross run --target aarch64-unknown-linux-gnu
 ## Running BSD Tests
 
 Running FreeBSD tests cannot be done on Linux without full system emulation via Qemu, or using FreeBSD cloud services (such as CI images or virtual private servers). The best solution is using [Cirrus CI](https://cirrus-ci.org/), as is done by Rust in testing [libc](https://github.com/rust-lang/libc/blob/7437d0a6f18625b90a9d2fc40f3ecbc98a2e95fc/.cirrus.yml). You can also use recommended [VPSs](https://www.freebsd.org/commercial/isp/) by the FreeBSD project. Any VPS hosting provider supporting custom images will work for other BSD distros.
+
+## Android Test Support
+
+`cross` does not ship with a full Android emulator, and therefore some tests on Android can fail. The best solution is to install [Anbox](https://anbox.io/) on a Linux system (possibly a cross Docker image using [custom images](https://github.com/cross-rs/cross/wiki/Configuration#custom-images)), and following all the [post-install instructions](https://github.com/anbox/anbox#documentation). This has not been tested to work in a container, and may only work on the host machine.
