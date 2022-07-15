@@ -23,6 +23,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Newer Linux Versions](#newer-linux-versions)
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
+  - [Running BSD Tests](#running-bsd-tests)
 
 # Container Engines
 
@@ -355,3 +356,7 @@ However, this may not be enough flexibility, and you may wish to provide your ow
 $ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -cpu cortex-a72"
 $ cross run --target aarch64-unknown-linux-gnu
 ```
+
+## Running BSD Tests
+
+Running FreeBSD tests cannot be done on Linux without full system emulation via Qemu, or using FreeBSD cloud services (such as CI images or virtual private servers). The best solution is using [Cirrus CI](https://cirrus-ci.org/), as is done by Rust in testing [libc](https://github.com/rust-lang/libc/blob/7437d0a6f18625b90a9d2fc40f3ecbc98a2e95fc/.cirrus.yml). You can also use recommended [VPSs](https://www.freebsd.org/commercial/isp/) by the FreeBSD project. Any VPS hosting provider supporting custom images will work for other BSD distros.
