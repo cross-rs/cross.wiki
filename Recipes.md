@@ -4,6 +4,7 @@ This contains recipes for common logic use cases.
 
 - [OpenSSL](#openssl)
 - [sccache](#sccache)
+- [Redoxer](#redoxer)
 - [Using Clang and Software Collections on CentOS7](#using-clang-and-software-collections-on-centos7)
 
 # OpenSSL
@@ -212,6 +213,12 @@ Finally, we can run cross with our `sccache` environment variables defined using
 SCCACHE_LOG=trace SCCACHE_DIR=/path/to/sccache/cache \
     cross build --target "${target}" --verbose
 ```
+
+# Redoxer
+
+Redoxer support can be done by installing the necessary dependencies, Redoxer, and the Redoxer toolchain in a custom image. See [redoxer](https://github.com/cross-rs/wiki_assets/tree/main/Recipes/redoxer) for a working project using a custom Dockerfile.
+
+Please note that this requires a base Ubuntu version of 20.04, and therefore needs you to build the images with [newer Linux versions](https://github.com/cross-rs/cross/wiki/FAQ#newer-linux-versions).
 
 # Using Clang and Software Collections on CentOS7
 
