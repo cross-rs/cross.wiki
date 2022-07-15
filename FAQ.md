@@ -16,6 +16,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [Customizing Runners](#customizing-runners)
 - [OpenSSL is Not Installed](#openssl-is-not-installed)
 - [macOS Host](#macos-host)
+- [Using Podman](#using-podman)
 - [Using Lima (NerdCTL)](#using-lima-nerdctl)
 
 # Custom Images
@@ -301,9 +302,18 @@ Why isn't OpenSSL installed? Maintaining images with OpenSSL proved to be a sour
 # macOS Host
 
 There are a few known issues running `cross` on macOS. The simplest solution is to use Docker itself, which supports all desired features and has no known, macOS-specific issues. If you wish to use another container engine, such as Podman or Lima, the following issues are present:
-1. Lima and Podman both cannot mount directories in `/tmp`.
+1. Lima and Podman both cannot mount directories in `/tmp` by default.
 2. Podman cannot use bind mounts, and must use [remote cross](https://github.com/cross-rs/cross/wiki/Remote) since data volumes work.
 3. Podman and Lima do not support SELinux labels (the former errors, the latter warns), which we use with bind mounts.
+
+# Using Podman
+
+By default Podman only makes the `$HOME` directory available to the virtual machine when running on macOS or Windows. You must initialize your virtual machine with additional mount points for every directory you may need in your build.
+
+```bash
+# Add any other mount points required
+$ podman machine init -v /tmp:/tmp -v /private:/private
+```
 
 # Using Lima (NerdCTL)
 
