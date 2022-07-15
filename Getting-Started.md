@@ -46,7 +46,7 @@ On Windows and macOS, we generally recommend you use Docker unless you know what
 Once your container engine is installed, you can check that it is running via:
 
 ```bash
-# or us podman, if installed
+# or use podman, if installed
 $ docker ps -a
 ```
 
