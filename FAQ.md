@@ -2,24 +2,31 @@ Documentation for answers to common questions and examples of how to extend cros
 
 **Table of Contents**
 
-- [Custom Images](#custom-images)
-- [Docker in Docker](#docker-in-docker)
-- [Explicitly choose the container engine](#explicitly-choose-the-container-engine)
-- [Linking External Libraries](#linking-external-libraries)
-- [Using Debian Repositories](#using-debian-repositories)
-- [Using Bindgen](#using-bindgen)
-- [Installing Clang](#installing-clang)
-- [Newer Linux Versions](#newer-linux-versions)
-- [Github Workflows](#github-workflows)
-- [Gitlab CI](#gitlab-ci)
-- [Managing Images](#managing-images)
-- [Customizing Runners](#customizing-runners)
-- [OpenSSL is Not Installed](#openssl-is-not-installed)
-- [macOS Host](#macos-host)
-- [Using Podman](#using-podman)
-- [Using Lima (NerdCTL)](#using-lima-nerdctl)
+- [Container Engines](#container-engines)
+  - [Custom Images](#custom-images)
+  - [Docker in Docker](#docker-in-docker)
+  - [Explicitly Choose the Container Engine](#explicitly-choose-the-container-engine)
+- [Container Engine Issues](#container-engine-issues)
+  - [macOS Host](#macos-host)
+  - [Using Podman](#using-podman)
+  - [Using Lima (NerdCTL)](#using-lima-nerdctl)
+- [External Dependencies](#external-dependencies)
+  - [Linking External Libraries](#linking-external-libraries)
+  - [Using Debian Repositories](#using-debian-repositories)
+  - [Using Bindgen](#using-bindgen)
+  - [Installing Clang](#installing-clang)
+  - [OpenSSL is Not Installed](#openssl-is-not-installed)
+- [CI Workflows](#ci-workflows)
+  - [Github Workflows](#github-workflows)
+  - [Gitlab CI](#gitlab-ci)
+- [Other](#other)
+  - [Newer Linux Versions](#newer-linux-versions)
+  - [Managing Images](#managing-images)
+  - [Customizing Runners](#customizing-runners)
 
-# Custom Images
+# Container Engines
+
+## Custom Images
 
 You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior. 
 `cross` provides default Docker images for the targets listed below. However, it
@@ -71,7 +78,7 @@ $ docker build -t my/image:tag path/to/where/the/Dockerfile/resides
 image = "my/image:tag"
 ```
 
-# Docker in Docker
+## Docker in Docker
 
 When running `cross` from inside a docker container, `cross` needs access to
 the hosts docker daemon itself. This is normally achieved by mounting the
@@ -113,7 +120,7 @@ overlayfs. The parent must not be stopped before the child container, as the
 overlayfs can not be unmounted correctly by Docker if the child container still
 accesses it.
 
-# Explicitly choose the container engine
+## Explicitly Choose the Container Engine
 
 By default, `cross` tries to use Docker or Podman, in that order.
 If you want to choose a container engine explicitly, you can set the
@@ -122,7 +129,53 @@ environment variable.
 
 For example in case you want use Podman, you can set `CROSS_CONTAINER_ENGINE=podman`.
 
-# Linking External Libraries
+# Container Engine Issues
+
+## macOS Host
+
+There are a few known issues running `cross` on macOS. The simplest solution is to use Docker itself, which supports all desired features and has no known, macOS-specific issues. If you wish to use another container engine, such as Podman or Lima, the following issues are present:
+1. Lima and Podman both cannot mount directories in `/tmp` by default.
+2. Podman cannot use bind mounts, and must use [remote cross](https://github.com/cross-rs/cross/wiki/Remote) since data volumes work.
+3. Podman and Lima do not support SELinux labels (the former errors, the latter warns), which we use with bind mounts.
+
+## Using Podman
+
+By default Podman only makes the `$HOME` directory available to the virtual machine when running on macOS or Windows. You must initialize your virtual machine with additional mount points for every directory you may need in your build.
+
+```bash
+# Add any other mount points required
+$ podman machine init -v /tmp:/tmp -v /private:/private
+```
+
+## Using Lima (NerdCTL)
+
+Lima has a few specific issues due to a lack of compatibility with Docker's CLI interface. First, Lima by default only makes the `/tmp/lima` directory writable, meaning you must modify its configurations prior to running cross to ensure it works. Due to the beta nature of Lima and the risk of deleting your files, only make the specific directories you require for your project writable. To edit the Lima configurations, run:
+
+```bash
+$ limactl edit
+```
+
+Inside, ensure the following values are set:
+
+```yaml
+mounts:
+# this should be the directory provided by `CARGO_HOME`, or `~/.cargo`
+- location: "~/.cargo"
+  writable: true
+# this should be the directory provided by `XARGO_HOME`, or `~/.xargo`
+- location: "~/.xargo"
+  writable: true
+
+# Also, the project directory (the workspace root), and additional
+# mounted volumes that need write access, and the target directory
+# must all be writable. If not, `cross` will fail.
+```
+
+Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER_NAMESPACE=none` must be set to disable user namespace remapping. Using Lima (as of nerdctl 0.21) is non-trivial and therefore not recommended.
+
+# External Dependencies
+
+## Linking External Libraries
 
 Some rust projects depend on external libraries, which are not provided in the pre-built containers. For information on how to create, build, and use custom images, see [Custom Images](#custom-images). For example, a Dockerfile containing ALSA Development files for an `armv7-unknown-linux-gnueabihf` target would be as follows:
 
@@ -141,7 +194,7 @@ ENV CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-
 
 A complete project linking to `libdbus` can be found [here](https://github.com/cross-rs/wiki_assets/tree/main/FAQ/dbus).
 
-# Using Debian Repositories
+## Using Debian Repositories
 
 More packages for other architectures can be found in Debian repositories rather than Ubuntu. To install packages from Debian repositories (buster in the example below), you can extend the pre-built Docker images as follows. First, save this [file](https://github.com/cross-rs/wiki_assets/blob/main/FAQ/Debian%20Repositories/install-deb.sh) to `install_deb.sh`, and make sure it's executable (`chmod +x install_deb.sh`).
 
@@ -162,7 +215,7 @@ RUN /install_deb.sh arm64 libgstreamer1.0-dev \
 
 We can then build our image and use it for our target as shown in [Custom Images](#custom-images). For certain architectures, you may need to use other Debian repositories or more complex logic. See [linux-image.sh](https://github.com/cross-rs/cross/blob/main/docker/linux-image.sh) for code to handle more complex cases.
 
-# Using Bindgen
+## Using Bindgen
 
 In order to use bindgen with cross, you must extend the Dockerfile to install `clang-3.9` and `libclang-3.9-dev` (or a later version of clang). An example Dockerfile is:
 
@@ -172,7 +225,7 @@ FROM ghcr.io/cross-rs/armv7-unknown-linux-gnueabihf:main
 RUN apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev clang-3.9
 ```
 
-# Installing Clang
+## Installing Clang
 
 When installing `clang` for a custom image, you must install it for the host and not for the target architecture. Doing so will uninstall the GCC cross-compiler, and therefore prevent cross from compiling for that architecture. For example, the following code is wrong:
 
@@ -185,25 +238,13 @@ RUN apt-get update && apt-get install --assume-yes --no-install-recommends libcl
 
 By default, newer images will error if you try to install packages conflicting with our toolchains, saying there is no valid installation candidate. If you are using bindgen, see the [Using Bindgen](#using-bindgen) section.
 
-# Newer Linux Versions
+## OpenSSL is Not Installed
 
-Due to backwards compatibility, `cross` uses older images and repositories for binary compatibility with code compiled against older libc versions. This requires older Ubuntu versions and Linux images. However, this can break some more recent workflows. Updating the images isn't trivial, so until [#591](https://github.com/cross-rs/cross/pull/591) is merged, you can use these Dockerfiles to build your own images and run cross inside these containers.
+Why isn't OpenSSL installed? Maintaining images with OpenSSL proved to be a source of numerous bugs (see [#229](https://github.com/cross-rs/cross/issues/229) and [#332](https://github.com/cross-rs/cross/pull/322)), and only some images provide OpenSSL to begin with. Since the [openssl crate](https://crates.io/crates/openssl) provides a vendored copy, there's good ways of installed an OpenSSL dependency for rust packages, and we provide a [recipe](https://github.com/cross-rs/cross/wiki/Recipes#openssl) for doing so. If OpenSSL is needed as a dependency for other C/C++ libraries, we document how to install and link to [external libraries](https://github.com/cross-rs/cross/wiki/FAQ#linking-external-libraries).
 
-```bash
-# Clone our repository
-git clone --single-branch --depth 1 --branch increment_versions https://github.com/Alexhuszagh/cross
-cd cross
-cargo build-docker-image $TARGET # Where target is the target provided to cross, for example: aarch64-unknown-linux-gnu
-```
+# CI Workflows
 
-These images will be tagged as `ghcr.io/cross-rs/$TARGET:local`. If you would like to use the image on another machine, you can [tag](https://docs.docker.com/engine/reference/commandline/image_tag/) and [push](https://docs.docker.com/engine/reference/commandline/image_push/) the new images with `--tag $TAG --repository $REPO --push`. Then, update `Cross.toml` to use the desired target.
-
-```toml
-[target.$TARGET]
-image = "$REPO/$TARGET:$TAG"
-```
-
-# Github Workflows
+## Github Workflows
 
 [actions-rs/cargo](https://github.com/actions-rs/cargo) provides built-in support for using cross with the `use-cross` key. For example, to test your crate on `aarch64-unknown-linux-gnu` and `arm-unknown-linux-gnueabi` when pushing new commits, you can use the following sample workflow:
 
@@ -236,7 +277,7 @@ jobs:
           args: --target ${{matrix.target}}
 ```
 
-# Gitlab CI
+## Gitlab CI
 
 Gitlab CI uses a remote docker build, which requires the use of [cross remote](https://github.com/cross-rs/cross/wiki/Remote). A sample `.gitlab-ci.yml` file as as follows:
 
@@ -257,7 +298,27 @@ armv6:
         - cross test --target arm-unknown-linux-gnueabihf
 ```
 
-# Managing Images
+# Other
+
+## Newer Linux Versions
+
+Due to backwards compatibility, `cross` uses older images and repositories for binary compatibility with code compiled against older libc versions. This requires older Ubuntu versions and Linux images. However, this can break some more recent workflows. Updating the images isn't trivial, so until [#591](https://github.com/cross-rs/cross/pull/591) is merged, you can use these Dockerfiles to build your own images and run cross inside these containers.
+
+```bash
+# Clone our repository
+git clone --single-branch --depth 1 --branch increment_versions https://github.com/Alexhuszagh/cross
+cd cross
+cargo build-docker-image $TARGET # Where target is the target provided to cross, for example: aarch64-unknown-linux-gnu
+```
+
+These images will be tagged as `ghcr.io/cross-rs/$TARGET:local`. If you would like to use the image on another machine, you can [tag](https://docs.docker.com/engine/reference/commandline/image_tag/) and [push](https://docs.docker.com/engine/reference/commandline/image_push/) the new images with `--tag $TAG --repository $REPO --push`. Then, update `Cross.toml` to use the desired target.
+
+```toml
+[target.$TARGET]
+image = "$REPO/$TARGET:$TAG"
+```
+
+## Managing Images
 
 Due to the large storage requirements of cross images, we provide utilities to list and remove images associated with cross. Images can be listed and removed with `cross-util`:
 
@@ -272,7 +333,7 @@ $ cross-util images remove --execute
 $ cross-util images remove arm-unknown-linux-gnueabihf --execute
 ```
 
-# Customizing Runners
+## Customizing Runners
 
 By default, `cross` runs native binaries without emulation, and non-native binaries using Qemu, WINE, or some other runner. However, it may not be desirable to run the binary natively in all cases: for example, code that runs on x86_64 for an i586 may not be valid on a real CPU. Therefore, we support 2 different ways of customizing the runners:
 
@@ -294,49 +355,3 @@ However, this may not be enough flexibility, and you may wish to provide your ow
 $ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -cpu cortex-a72"
 $ cross run --target aarch64-unknown-linux-gnu
 ```
-
-# OpenSSL is Not Installed
-
-Why isn't OpenSSL installed? Maintaining images with OpenSSL proved to be a source of numerous bugs (see [#229](https://github.com/cross-rs/cross/issues/229) and [#332](https://github.com/cross-rs/cross/pull/322)), and only some images provide OpenSSL to begin with. Since the [openssl crate](https://crates.io/crates/openssl) provides a vendored copy, there's good ways of installed an OpenSSL dependency for rust packages, and we provide a [recipe](https://github.com/cross-rs/cross/wiki/Recipes#openssl) for doing so. If OpenSSL is needed as a dependency for other C/C++ libraries, we document how to install and link to [external libraries](https://github.com/cross-rs/cross/wiki/FAQ#linking-external-libraries).
-
-# macOS Host
-
-There are a few known issues running `cross` on macOS. The simplest solution is to use Docker itself, which supports all desired features and has no known, macOS-specific issues. If you wish to use another container engine, such as Podman or Lima, the following issues are present:
-1. Lima and Podman both cannot mount directories in `/tmp` by default.
-2. Podman cannot use bind mounts, and must use [remote cross](https://github.com/cross-rs/cross/wiki/Remote) since data volumes work.
-3. Podman and Lima do not support SELinux labels (the former errors, the latter warns), which we use with bind mounts.
-
-# Using Podman
-
-By default Podman only makes the `$HOME` directory available to the virtual machine when running on macOS or Windows. You must initialize your virtual machine with additional mount points for every directory you may need in your build.
-
-```bash
-# Add any other mount points required
-$ podman machine init -v /tmp:/tmp -v /private:/private
-```
-
-# Using Lima (NerdCTL)
-
-Lima has a few specific issues due to a lack of compatibility with Docker's CLI interface. First, Lima by default only makes the `/tmp/lima` directory writable, meaning you must modify its configurations prior to running cross to ensure it works. Due to the beta nature of Lima and the risk of deleting your files, only make the specific directories you require for your project writable. To edit the Lima configurations, run:
-
-```bash
-$ limactl edit
-```
-
-Inside, ensure the following values are set:
-
-```yaml
-mounts:
-# this should be the directory provided by `CARGO_HOME`, or `~/.cargo`
-- location: "~/.cargo"
-  writable: true
-# this should be the directory provided by `XARGO_HOME`, or `~/.xargo`
-- location: "~/.xargo"
-  writable: true
-
-# Also, the project directory (the workspace root), and additional 
-# mounted volumes that need write access, and the target directory
-# must all be writable. If not, `cross` will fail.
-```
-
-Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER_NAMESPACE=none` must be set to disable user namespace remapping. Using Lima (as of nerdctl 0.21) is non-trivial and therefore not recommended.
