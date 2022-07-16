@@ -20,11 +20,11 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Github Workflows](#github-workflows)
   - [Gitlab CI](#gitlab-ci)
 - [Other](#other)
-  - [Newer Linux Versions](#newer-linux-versions)
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
   - [Running BSD Tests](#running-bsd-tests)
   - [Android Test Support](#android-test-support)
+<!--  - [Newer Linux Versions](#newer-linux-versions) -->
 
 # Container Engines
 
@@ -302,6 +302,7 @@ armv6:
 
 # Other
 
+<!--
 ## Newer Linux Versions
 
 Due to backwards compatibility, `cross` uses older images and repositories for binary compatibility with code compiled against older libc versions. This requires older Ubuntu versions and Linux images. However, this can break some more recent workflows. Updating the images isn't trivial, so until [#591](https://github.com/cross-rs/cross/pull/591) is merged, you can use these Dockerfiles to build your own images and run cross inside these containers.
@@ -319,6 +320,8 @@ These images will be tagged as `ghcr.io/cross-rs/$TARGET:local`. If you would li
 [target.$TARGET]
 image = "$REPO/$TARGET:$TAG"
 ```
+
+-->
 
 ## Managing Images
 
