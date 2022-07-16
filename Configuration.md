@@ -164,6 +164,7 @@ Cross can be further customized by setting certain environment variables. In-dep
 - `CARGO_BUILD_TARGET`: Sets the default target, similar to specifying `--target`.
 - `CROSS_ROOTLESS_CONTAINER_ENGINE`: Specify whether to container engine runs as root or is rootless. If set to `auto` or not provided, it assumes docker runs as root and all other container engines are rootless.
 - `CROSS_CONTAINER_USER_NAMESPACE`: Custom the [container user namespace](https://docs.docker.com/engine/security/userns-remap/). If set to `none`, user namespaces will be disabled. If not provided or set to `auto`, it will use the default namespace.
+- `CROSS_CUSTOM_TOOLCHAIN_COMPAT`: A descriptive name for a custom toolchain so `cross` can convert it to a fully-qualified toolchain name.
 
 All config file options can also be specified using environment variables. For example, setting `CROSS_BUILD_XARGO=1` is identical to setting `build.xargo = true`, and `CROSS_TARGET_AARCH64_UNKNOWN_LINUX_GNU_XARGO=1` is identical to `target.aarch64-unknown-linux-gnu.xargo = true`.
 
