@@ -25,6 +25,7 @@ The `build` key allows you to set global variables, e.g.:
 [build]
 build-std = false                              # do not build the std library. has precedence over xargo
 xargo = true                                   # enable the use of xargo by default
+zig = false                                    # do not use zig cc for the builds
 default-target = "x86_64-unknown-linux-gnu"    # use this target if none is explicitly provided
 pre-build = [                                  # additional commands to run prior to building the package
     "dpkg --add-architecture $CROSS_DEB_ARCH", 
@@ -61,6 +62,31 @@ Or using a table:
 file = "./Dockerfile"         # the dockerfile to use relative to the `Cargo.toml`
 context = "."                 # the context folder to build the script in. defaults to `.`
 build-args = { ARG1 = "foo" } # https://docs.docker.com/engine/reference/builder/#arg
+```
+
+### `build.zig`
+
+The `build.zig` key lets you use `zig cc` as a cross-compiler, enabling cross-compilation to numerous architectures and glibc versions using a single Docker image. Note that `zig cc` doesn't support all targets: only a subset of our Linux GNU targets, so it might be better to set these values in `target.TARGET.zig` instead. The value can be provided as either a table, a bool, or a string. If `build.zig` is set to a string, it's equivalent to setting `build.zig.version` to that value and `build.zig.enable` to `true`:
+
+```toml
+[build]
+zig = "2.17"
+```
+
+If `build.zig` is set to a bool, it's equivalent to setting `build.zig.enable` to that value:
+
+```toml
+[build]
+zig = true
+```
+
+Or using a table:
+
+```toml
+[build.zig]
+enable = true                 # enable or disable the use of zig cc
+version = "2.17"              # the glibc version to use
+image = "myimage"             # a custom image containing zig to use
 ```
 
 ### `target.TARGET`
@@ -128,6 +154,31 @@ Or using a table:
 file = "./Dockerfile"         # the dockerfile to use relative to the `Cargo.toml`
 context = "."                 # the context folder to build the script in. defaults to `.`
 build-args = { ARG1 = "foo" } # https://docs.docker.com/engine/reference/builder/#arg
+```
+
+### `target.TARGET.zig`
+
+The `target.TARGET.zig` key lets you use `zig cc` as a cross-compiler, enabling cross-compilation to numerous architectures and glibc versions using a single Docker image. The value can be provided as either a table, a bool, or a string. If `target.TARGET.zig` is set to a string, it's equivalent to setting `target.TARGET.zig.version` to that value and `target.TARGET.zig.enable` to `true`:
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+zig = "2.17"
+```
+
+If `target.TARGET.zig` is set to a bool, it's equivalent to setting `target.TARGET.zig.enable` to that value:
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+zig = true
+```
+
+Or using a table:
+
+```toml
+[target.aarch64-unknown-linux-gnu.zig]
+enable = true                 # enable or disable the use of zig cc
+version = "2.17"              # the glibc version to use
+image = "myimage"             # a custom image containing zig to use
 ```
 
 # Custom Images
