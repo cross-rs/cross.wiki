@@ -24,6 +24,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Customizing Runners](#customizing-runners)
   - [Running BSD Tests](#running-bsd-tests)
   - [Android Test Support](#android-test-support)
+  - [Exec Format Error](#exec-format-error)
 <!--  - [Newer Linux Versions](#newer-linux-versions) -->
 
 # Container Engines
@@ -368,3 +369,15 @@ Running FreeBSD tests cannot be done on Linux without full system emulation via 
 ## Android Test Support
 
 `cross` does not ship with a full Android emulator, and therefore some tests on Android can fail. The best solution is to install [Anbox](https://anbox.io/) on a Linux system (possibly a cross Docker image using [custom images](https://github.com/cross-rs/cross/wiki/Configuration#custom-images)), and following all the [post-install instructions](https://github.com/anbox/anbox#documentation). This has not been tested to work in a container, and may only work on the host machine.
+
+## Exec Format Error
+
+If using a container image with a different architecture than the host container engine (such as using a `linux/amd64` image on a `linux/arm64` host), the container engine may not have proper Qemu emulators to run the image with the foreign architecture.
+
+To do so, install the binfmt support for the host kernel, do:
+
+```bash
+docker run --privileged --rm tonistiigi/binfmt --install all
+```
+
+This requires `--privileged` because it modifies the host kernel to register the executable file formats with the correct Qemu emulator.
