@@ -349,6 +349,31 @@ git = "https://github.com/rust-lang/compiler-builtins"
 features = ["c"]
 ```
 
+Next, clone to LLVM project and add the `compiler-rt` sources to your shared volumes and/or project:
+
+```bash
+$ git clone https://github.com/llvm/llvm-project --branch llvmorg-14.0.6
+ --depth 1
+```
+
+Next, add the `compiler-rt` subdirectory to your project or mount the volume, and add the `RUST_COMPILER_RT_ROOT` environment variable so `compiler-builtins` knows where to find these sources. 
+
+For example, using a mounted volume, in `Cross.toml`
+
+```toml
+[build.env]
+volumes = ["RUST_COMPILER_RT_ROOT=/path/to/compiler-rt"]
+```
+
+Or, adding the sources to your project subdirectory, in `Cross.toml`
+
+```toml
+[build.env]
+passthrough = ["RUST_COMPILER_RT_ROOT=/path/to/project/compiler-rt"]
+```
+
+This will allow the project to build the all `compiler-builtins` intrinsics from source.
+
 ## Error Adding Symbols: DSO Missing From Command Line
 
 If you get an error saying missing symbols because `libgcc` was not provided (the error message below), you've likely found a bug in [cross](https://github.com/cross-rs/cross) or [compiler-builtins](https://github.com/rust-lang/compiler-builtins). Please file an [issue](https://github.com/cross-rs/cross/issues/new?assignees=&labels=upstream,bug&template=b_issue_report.yml) and if applicable, we can patch this upstream.
@@ -357,7 +382,6 @@ If you get an error saying missing symbols because `libgcc` was not provided (th
   = note: ld: libc.a(strtod.lo): undefined reference to symbol '__trunctfsf2@@GCC_3.0'
 libgcc_s.so.1: error adding symbols: DSO missing from command line
 ````
-
 # Other
 
 <!--
