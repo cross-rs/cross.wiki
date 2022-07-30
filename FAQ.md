@@ -19,6 +19,9 @@ Documentation for answers to common questions and examples of how to extend cros
 - [CI Workflows](#ci-workflows)
   - [Github Workflows](#github-workflows)
   - [Gitlab CI](#gitlab-ci)
+- [Missing Intrinsics](#missing-intrinsics)
+  - [Undefined Reference with build-std](#undefined-reference-with-build-std)
+  - [Error Adding Symbols: DSO Missing From Command Line](#error-adding-symbols-dso-missing-from-command-line)
 - [Other](#other)
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
@@ -300,6 +303,60 @@ armv6:
     script:
         - cross test --target arm-unknown-linux-gnueabihf
 ```
+
+# Missing Intrinsics
+
+## Undefined Reference with build-std
+
+When using cross's `build-std` [configuration](https://github.com/cross-rs/cross/wiki/Configuration#build) or `-Z build-std`, cross can fail with numerous error messages such as:
+
+```text
+undefined reference to `__addtf3'
+undefined reference to `__netf2'
+undefined reference to `__subtf3'
+undefined reference to `__addtf3'
+undefined reference to `__fixtfsi'
+undefined reference to `__floatsitf'
+```
+
+Symbols starting with `__` are reserved for compiler vendors, and suggests a missing symbol in a compiler intrinsic. For some missing intrinsics, this can be fixed by linking to `libgcc` to your build command (only for `*-linux-gnu` and `*-linux-musl` targets):
+
+```bash
+# fails
+$ cross +nightly build --target aarch64-unknown-linux-musl -Z build-std
+# now this succeeds
+$ export RUSTFLAGS="-C link-arg=-lgcc -Clink-arg=-static-libgcc"
+$ cross +nightly build --target aarch64-unknown-linux-musl -Z build-std
+```
+
+This is because certain missing intrinsics are provided by `libgcc`, but are not present without using the `c` feature of [compiler-builtins](https://github.com/rust-lang/compiler-builtins#when-and-how-to-use-this-crate). Not every target will have every intrinsic provided by `libgcc`, however:
+
+```bash
+$ cross +nightly build --target aarch64-unknown-linux-gnu -Z build-std
+  = note: libstd-3d482a16e52503f2.rlib(std-3d482a16e52503f2.std.18753d0b-cgu.3.rcgu.o): In function `core::sync::atomic::atomic_add::h038154eda15b0d27':
+    atomic.rs:3036: undefined reference to `__aarch64_ldadd8_relax'
+    atomic.rs:3038: undefined reference to `__aarch64_ldadd8_rel'
+    atomic.rs:3037: undefined reference to `__aarch64_ldadd8_acq'
+    atomic.rs:3039: undefined reference to `__aarch64_ldadd8_acq_rel'
+    atomic.rs:3040: undefined reference to `__aarch64_ldadd8_acq_rel'
+```
+
+To fix this, you must provide the C sources from the LLVM tree. First, add the following to your `Cargo.toml`:
+
+```toml
+[dependencies.compiler_builtins]
+git = "https://github.com/rust-lang/compiler-builtins"
+features = ["c"]
+```
+
+## Error Adding Symbols: DSO Missing From Command Line
+
+If you get an error saying missing symbols because `libgcc` was not provided (the error message below), you've likely found a bug in [cross](https://github.com/cross-rs/cross) or [compiler-builtins](https://github.com/rust-lang/compiler-builtins). Please file an [issue](https://github.com/cross-rs/cross/issues/new?assignees=&labels=upstream,bug&template=b_issue_report.yml) and if applicable, we can patch this upstream.
+
+```text
+  = note: ld: libc.a(strtod.lo): undefined reference to symbol '__trunctfsf2@@GCC_3.0'
+libgcc_s.so.1: error adding symbols: DSO missing from command line
+````
 
 # Other
 
