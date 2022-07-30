@@ -352,8 +352,7 @@ features = ["c"]
 Next, clone to LLVM project and add the `compiler-rt` sources to your shared volumes and/or project:
 
 ```bash
-$ git clone https://github.com/llvm/llvm-project --branch llvmorg-14.0.6
- --depth 1
+$ git clone https://github.com/llvm/llvm-project --branch llvmorg-14.0.6 --depth 1
 ```
 
 Next, add the `compiler-rt` subdirectory to your project or mount the volume, and add the `RUST_COMPILER_RT_ROOT` environment variable so `compiler-builtins` knows where to find these sources. 
