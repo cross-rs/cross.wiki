@@ -124,7 +124,10 @@ currently only available for the overlayfs2 storage driver. In order to access
 the parent containers rust setup, the child container mounts the parents
 overlayfs. The parent must not be stopped before the child container, as the
 overlayfs can not be unmounted correctly by Docker if the child container still
-accesses it.
+accesses it. `cross` currently cannot find the mount point if it is using
+a container engine running on top of the Windows Subsystem for Linux (WSL2), 
+since WSL2 uses atypical bind-mount paths for the overlayfs2 driver (see #260).
+
 
 ## Explicitly Choose the Container Engine
 
