@@ -126,7 +126,7 @@ overlayfs. The parent must not be stopped before the child container, as the
 overlayfs can not be unmounted correctly by Docker if the child container still
 accesses it. `cross` currently cannot find the mount point if it is using
 a container engine running on top of the Windows Subsystem for Linux (WSL2), 
-since WSL2 uses atypical bind-mount paths for the overlayfs2 driver (see #260).
+since WSL2 uses atypical bind-mount paths for the overlayfs2 driver (see [#728](https://github.com/cross-rs/cross/issues/728)).
 
 
 ## Explicitly Choose the Container Engine
