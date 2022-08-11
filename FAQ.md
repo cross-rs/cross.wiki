@@ -140,7 +140,7 @@ For example in case you want use Podman, you can set `CROSS_CONTAINER_ENGINE=pod
 
 # Container Engine Issues
 
-Whenever debugging any container engine issues, please ensure you are using a recent version of [docker](https://docs.docker.com/engine/install/) or [podman](https://podman.io/getting-started/installation). Using an out-of-date version, particularly if the package is provided by a package manager, is a likely source of the issue.
+Whenever debugging any container engine issues, please ensure you are using a recent version of [docker](https://docs.docker.com/engine/install/) or [podman](https://podman.io/getting-started/installation). Using an out-of-date version, particularly if the container engine is provided by a package manager, is a likely source of the issue.
 
 ## macOS Host
 
