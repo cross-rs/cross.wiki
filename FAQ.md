@@ -140,6 +140,8 @@ For example in case you want use Podman, you can set `CROSS_CONTAINER_ENGINE=pod
 
 # Container Engine Issues
 
+Whenever debugging any container engine issues, please ensure you are using a recent version of [docker](https://docs.docker.com/engine/install/) or [podman](https://podman.io/getting-started/installation). Using an out-of-date version, particularly if the package is provided by a package manager, is a likely source of the issue.
+
 ## macOS Host
 
 There are a few known issues running `cross` on macOS. The simplest solution is to use Docker itself, which supports all desired features and has no known, macOS-specific issues. If you wish to use another container engine, such as Podman or Lima, the following issues are present:
