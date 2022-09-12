@@ -16,6 +16,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Using Bindgen](#using-bindgen)
   - [Installing Clang](#installing-clang)
   - [OpenSSL is Not Installed](#openssl-is-not-installed)
+  - [Cannot Find Package](#cannot-find-package)
 - [CI Workflows](#ci-workflows)
   - [Github Workflows](#github-workflows)
   - [Gitlab CI](#gitlab-ci)
@@ -252,6 +253,14 @@ By default, newer images will error if you try to install packages conflicting w
 ## OpenSSL is Not Installed
 
 Why isn't OpenSSL installed? Maintaining images with OpenSSL proved to be a source of numerous bugs (see [#229](https://github.com/cross-rs/cross/issues/229) and [#332](https://github.com/cross-rs/cross/pull/322)), and only some images provide OpenSSL to begin with. Since the [openssl crate](https://crates.io/crates/openssl) provides a vendored copy, there's good ways of installed an OpenSSL dependency for rust packages, and we provide a [recipe](https://github.com/cross-rs/cross/wiki/Recipes#openssl) for doing so. If OpenSSL is needed as a dependency for other C/C++ libraries, we document how to install and link to [external libraries](https://github.com/cross-rs/cross/wiki/FAQ#linking-external-libraries).
+
+## Cannot Find Package
+
+For some targets, certain system packages can conflict with packages required to use the toolchain. For example, installing `libclang` may be required to use [bindgen](https://rust-lang.github.io/rust-bindgen/requirements.html#clang). However, `libclang` should be installed for the image architecture and not the target architecture, and many users assume `clang` is required as well. If users attempt to install `clang` for the target architecture (say, `clang:armel` for target `arm-unknown-linux-gnueabi`), it will uninstall the cross-compiler, rendering the Docker image useless.
+
+To avoid users from installing packages that will negatively interfere with the build system, we use [package pinning](https://help.ubuntu.com/community/PinningHowto) to prevent `apt` from finding valid installation candidates for these packages. Each pin will be found in `/etc/apt/preferences.d/` with the pin under the package name. In order to override our package pins, you can either delete our custom pin or provide your own pin with a higher priority. Package pinning is superior to package holding, since it works for packages that are not yet installed.
+
+We currently use package pinning to prevent the removal of `binutils` for any image that uses a cross-compiler installed via `apt`. In addition, we block the use of any package from `armhf` foreign architecture for the `arm-unknown-linux-gnueabihf` target, since the target is an ARMv6 hard-float target, but `armhf` packages are built for ARMv7-A. This means that any installed `armhf` system packages will successfully link to the Rust package, however, the generated code will be unable to run on an ARMv6 CPU. 
 
 # CI Workflows
 
