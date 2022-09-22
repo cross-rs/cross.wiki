@@ -357,7 +357,7 @@ $ cross +nightly build --target aarch64-unknown-linux-gnu -Z build-std
 
 To fix this, you must provide the C sources from the LLVM tree. First, add the following to your `Cargo.toml`:
 
-```toml
+```toml,cargo
 [dependencies.compiler_builtins]
 git = "https://github.com/rust-lang/compiler-builtins"
 features = ["c"]
