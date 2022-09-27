@@ -207,7 +207,7 @@ Cross can be further customized by setting certain environment variables. In-dep
 - `CROSS_CONTAINER_IN_CONTAINER`: Inform cross that it is running inside a container (example: `true`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#docker-in-docker)).
 - `CROSS_CONTAINER_OPTS`: Additional arguments to provide to the container engine during `$engine run` (example: `--env MYVAR=1` where `engine=docker`).
 - `CROSS_CONFIG`: Specify the path to the `cross` config file (see [Config File](#config-file)).
-- `CROSS_BUILD_OPTS`: Commands to add to when building a custom image, i.e `--network=host`
+- `CROSS_BUILD_OPTS`: Space separated flags to add when building a custom image, i.e `--network=host`
 - `CROSS_DEBUG`: Print debugging information for cross.
 - `CROSS_COMPATIBILITY_VERSION`: Use older cross behavior (example: `0.2.1`).
 - `CROSS_CUSTOM_TOOLCHAIN`: Specify that rustup is using a custom toolchain, and therefore should not try to add targets/install components. Useful with [cargo-bisect-rustc](https://github.com/rust-lang/cargo-bisect-rustc).
