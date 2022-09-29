@@ -10,6 +10,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [macOS Host](#macos-host)
   - [Using Podman](#using-podman)
   - [Using Lima (NerdCTL)](#using-lima-nerdctl)
+  - [Overlay Storage Driver](#overlay-storage-driver)
 - [External Dependencies](#external-dependencies)
   - [Linking External Libraries](#linking-external-libraries)
   - [Using Debian Repositories](#using-debian-repositories)
@@ -121,7 +122,7 @@ RUN cargo install cross
 ```
 
 **Limitations**: Finding the mount point for the containers root directory is
-currently only available for the overlayfs2 storage driver. In order to access
+currently only available for the overlayfs or overlayfs2 storage driver. In order to access
 the parent containers rust setup, the child container mounts the parents
 overlayfs. The parent must not be stopped before the child container, as the
 overlayfs can not be unmounted correctly by Docker if the child container still
@@ -184,6 +185,69 @@ mounts:
 ```
 
 Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER_NAMESPACE=none` must be set to disable user namespace remapping. Using Lima (as of nerdctl 0.21) is non-trivial and therefore not recommended.
+
+## Overlay Storage Driver
+
+Currently, when using docker-in-docker, we can only support the [overlay, overlay2, or fuse-overlayfs](https://www.kernel.org/doc/Documentation/filesystems/overlayfs.txt) storage driver, so we can find our mount points. 
+
+**Docker**
+
+Docker uses `overlay2` by default and can be [configured](https://docs.docker.com/storage/storagedriver/select-storage-driver/) by stopping the daemon, changing the overlay type, and restarting it. For example, on a system using `systemd`, first stop the daemon:
+
+```bash
+$ sudo systemctl stop docker
+```
+
+Then edit the storage driver config file (`/etc/docker/daemon.json`):
+
+```json
+{
+  "storage-driver": "overlay2"
+}
+```
+
+Valid values for `cross` are `overlay`, `overlay2`, or `fuse-overlayfs`. Finally, restart the Docker daemon:
+
+```bash
+$ sudo systemctl start docker
+```
+
+To check the changes have been registered, run:
+
+```bash
+$ docker info | grep 'Storage Driver'
+ Storage Driver: overlay2
+```
+
+**Podman**
+
+By default, podman uses the `overlay` driver and can be configured as described [here](https://docs.podman.io/en/latest/markdown/podman.1.html#storage-driver-value). This might require changing the root directory data via the `--root` flag, or manually deleting existing storage [drivers](https://github.com/containers/podman/issues/2347#issuecomment-464062363).
+
+For example, first create a custom directory for our `fuse-overlayfs` driver:
+
+```bash
+$ mkdir -p $HOME/.local/share/containers/fuse-overlayfs-storage/
+```
+
+Next, export our storage driver type via environment variables or use `CROSS_CONTAINER_OPTS` environment variable to ensure we use the correct storage driver. For example:
+
+```bash
+# Using environment variables
+$ export STORAGE_DRIVER=fuse-overlayfs
+$ CROSS_CONTAINER_OPTS="--root=\"$HOME/.local/share/containers/fuse-overlayfs-storage/\"" \
+    cross build ...
+
+# Using `CROSS_CONTAINER_OPTS`
+$ CROSS_CONTAINER_OPTS="--storage-driver=fuse-overlayfs --root=\"$HOME/.local/share/containers/fuse-overlayfs-storage/\"" \
+    cross build ...
+```
+
+You can check podman is using the correct storage driver via:
+
+```bash
+$ podman --storage-driver=fuse-overlayfs --root $HOME/.local/share/containers/fuse-overlayfs-storage/ info | grep graphDriverName
+  graphDriverName: fuse-overlayfs
+```
 
 # External Dependencies
 
