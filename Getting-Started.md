@@ -41,8 +41,7 @@ Once `cross` is installed, you need a container engine and you can start cross-c
 
 # Installing A Container Engine
 
-On Windows and macOS, we generally recommend you use Docker unless you know what you're doing. [Docker Desktop](https://www.docker.com/products/docker-desktop/) install instructions can be found [here](https://www.docker.com/products/docker-desktop/). On Linux, you can either install via [Docker Engine](https://docs.docker.com/engine/install/ubuntu/), [Docker Desktop](https://docs.docker.com/desktop/install/linux-install/) or [Podman](https://podman.io/getting-started/installation). We generally recommend Podman, since it runs rootless by default. If you choose to use Docker, make sure you add users to the [docker group](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user) so it can be run without `sudo` (note that this has security implications) or use [rootless](https://docs.docker.com/engine/security/rootless/) Docker.
-
+On Windows and macOS, we generally recommend you use Docker unless you know what you're doing. [Docker Desktop](https://www.docker.com/products/docker-desktop/) install instructions can be found [here](https://www.docker.com/products/docker-desktop/). On Linux, you can either install via [Docker Engine](https://docs.docker.com/engine/install/ubuntu/), [Docker Desktop](https://docs.docker.com/desktop/install/linux-install/) or [Podman](https://podman.io/getting-started/installation). We generally recommend Podman, since it runs rootless by default. If you choose to use Docker, make sure you add users to the [docker group](https://docs.docker.com/engine/install/linux-postinstall/#manage-docker-as-a-non-root-user) so it can be run without `sudo` (note that this has security implications) or use [rootless](https://docs.docker.com/engine/security/rootless/)<sup>†</sup> Docker.
 
 If you use Docker Desktop for Windows, ensure you're using the WSL2. Follow the [WSL2 installation instructions](https://docs.microsoft.com/en-us/windows/wsl/install) to enable the [WSL2 backend in docker](https://docs.docker.com/desktop/windows/wsl/).
 
@@ -52,6 +51,8 @@ Once your container engine is installed, you can check that it is running via:
 # or use podman, if installed
 $ docker ps -a
 ```
+
+<sup>†</sup>Using rootless docker also requires setting the environment variable `CROSS_ROOTLESS_CONTAINER_ENGINE=1`.
 
 # Cross-Compiling Your First Package
 
