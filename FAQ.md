@@ -18,6 +18,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Installing Clang](#installing-clang)
   - [OpenSSL is Not Installed](#openssl-is-not-installed)
   - [Cannot Find Package](#cannot-find-package)
+  - [Other External Dependency Issues](#other-external-dependency-issues)
 - [CI Workflows](#ci-workflows)
   - [Github Workflows](#github-workflows)
   - [Gitlab CI](#gitlab-ci)
@@ -324,7 +325,11 @@ For some targets, certain system packages can conflict with packages required to
 
 To avoid users from installing packages that will negatively interfere with the build system, we use [package pinning](https://help.ubuntu.com/community/PinningHowto) to prevent `apt` from finding valid installation candidates for these packages. Each pin will be found in `/etc/apt/preferences.d/` with the pin under the package name. In order to override our package pins, you can either delete our custom pin or provide your own pin with a higher priority. Package pinning is superior to package holding, since it works for packages that are not yet installed.
 
-We currently use package pinning to prevent the removal of `binutils` for any image that uses a cross-compiler installed via `apt`. In addition, we block the use of any package from `armhf` foreign architecture for the `arm-unknown-linux-gnueabihf` target, since the target is an ARMv6 hard-float target, but `armhf` packages are built for ARMv7-A. This means that any installed `armhf` system packages will successfully link to the Rust package, however, the generated code will be unable to run on an ARMv6 CPU. 
+We currently use package pinning to prevent the removal of `binutils` for any image that uses a cross-compiler installed via `apt`. In addition, we block the use of any package from `armhf` foreign architecture for the `arm-unknown-linux-gnueabihf` target, since the target is an ARMv6 hard-float target, but `armhf` packages are built for ARMv7-A. This means that any installed `armhf` system packages will successfully link to the Rust package, however, the generated code will be unable to run on an ARMv6 CPU.
+
+## Other External Dependency Issues
+
+Have another issue while building packages using external dependencies? See our documentation on additional external dependency [issues](https://github.com/cross-rs/cross/wiki/Additional-External-Dependency-Issues).
 
 # CI Workflows
 
