@@ -7,3 +7,4 @@ Welcome to the cross wiki! This contains pages for using and customizing cross.
 - [FAQ](https://github.com/cross-rs/cross/wiki/FAQ)
 - [Recipes](https://github.com/cross-rs/cross/wiki/Recipes)
 - [Remote](https://github.com/cross-rs/cross/wiki/Remote)
+- [Additional External Dependency Issues](https://github.com/cross-rs/cross/wiki/Additional-External-Dependency-Issues)
