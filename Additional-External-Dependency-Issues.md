@@ -2,7 +2,7 @@ This contains extensive documentation for additional issues with building packag
 
 **Table of Contents**
 
-- [System Packages and ARMv6 HF](#config-file)
+- [System Packages and ARMv6 HF](#system-packages-and-armv6-hf)
 
 # System Packages and ARMv6 HF
 
