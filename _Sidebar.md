@@ -9,3 +9,7 @@
 - ### [Recipes](https://github.com/cross-rs/cross/wiki/Recipes)
 - ### [Remote](https://github.com/cross-rs/cross/wiki/Remote)
 - ### [Additional External Dependency Issues](https://github.com/cross-rs/cross/wiki/Additional-External-Dependency-Issues)
+
+# Cross Development
+
+- ### [Contributing](https://github.com/cross-rs/cross/wiki/Contributing)
