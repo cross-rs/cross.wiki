@@ -29,6 +29,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
   - [Running BSD Tests](#running-bsd-tests)
+  - [Android Version Configuration](#android-version-configuration)
   - [Android Test Support](#android-test-support)
   - [Exec Format Error](#exec-format-error)
 <!--  - [Newer Linux Versions](#newer-linux-versions) -->
@@ -532,6 +533,21 @@ Running FreeBSD tests cannot be done on Linux without full system emulation via 
 ## Android Test Support
 
 `cross` does not ship with a full Android emulator, and therefore some tests on Android can fail. The best solution is to install [Anbox](https://anbox.io/) on a Linux system (possibly a cross Docker image using [custom images](https://github.com/cross-rs/cross/wiki/Configuration#custom-images)), and following all the [post-install instructions](https://github.com/anbox/anbox#documentation). This has not been tested to work in a container, and may only work on the host machine.
+
+## Android Version Configuration
+
+Cross allows you to specify the NDK, SDK, and Android versions when building Android images. The key variables are `ANDROID_NDK`, `ANDROID_SDK`, and `ANDROID_VERSION`. The values default to an NDK version of ARG `r25b`, an SDK version of `28`, and an Android version of `9.0.0_r1`. We support NDK versions of r10e-r25b, SDK versions 21-33, and Android versions 5.0, 5.1, 6.0, 7.0, 8.0, 8.1, 9.0, 10.0, and 11.0. For example, to build for Android 11:
+
+```bash
+cargo build-docker-image aarch64-linux-android \
+  --build-arg ANDROID_NDK=r25b \
+  --build-arg ANDROID_SDK=30 \
+  --build-arg ANDROID_VERSION=11.0.0_r48
+```
+
+You must provide compatible NDK, SDK, and Android versions, as described on the [SDK Platform release notes](https://developer.android.com/studio/releases/platforms). Note that all non-complete builds will use the bootstrap and not the APEX linker, due to the large number of dependencies to support APEX binaries.
+
+If you would like to target a newer Android version that we do not currently support, you can either disable building the Android system or do a complete build. Providing `ANDROID_SYSTEM_NONE=1` will disable running Android binaries, but will have faster image build times and smaller image sizes. Providing `ANDROID_SYSTEM_COMPLETE=1` will do a full Android system build. Note that this is currently **untested**, and is very slow, requires large amounts of storage, and will produce large images. In order to do a complete system build, you will [require](https://source.android.com/docs/setup/start/requirements) more than 16GB of RAM and more than 400GB of storage space. This is more than the default WSL2 disk size of 256GB, requiring you to [expand the size](https://learn.microsoft.com/en-us/windows/wsl/vhd-size) of the WSL2 virtual hard disk.
 
 ## Exec Format Error
 
