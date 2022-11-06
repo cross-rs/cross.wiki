@@ -253,7 +253,7 @@ By default, cross does not pass most environment variables into the build enviro
  - `CROSS_RUSTC_MINOR_VERSION`
  - `CROSS_RUSTC_PATCH_VERSION`
 
-Otherwise, any environment variables that start with `CARGO_` or `CROSS_`, and a few others, will be available in the build environment. 
+Otherwise, any environment variables that start with `CARGO_` or `CROSS_`, and a few others, will be available in the build environment. For example, `RUSTFLAGS` and `CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUSTFLAGS` will both be automatically available in the build environment.
 
 # Unstable Features
 
