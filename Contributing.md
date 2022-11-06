@@ -1,4 +1,6 @@
-Have a new feature you'd like to add? Know how to fix an open bug? Want to add an image for a new target? Here's a guide for how to get up-to-speed with how cross's internal work and how to contribute new features, bug fixes, and additional targets for cross.
+Thank you for looking to contribute to cross. Have a new feature you'd like to add? Know how to fix an open bug? Want to add an image for a new target? Here's a guide for how to get up-to-speed with how cross's internal work and how to contribute new features, bug fixes, and additional targets for cross. 
+
+Please read our [code of conduct](https://github.com/cross-rs/cross/blob/main/CODE_OF_CONDUCT.md) so our community stays positive and welcoming. If you have any additional questions, please feel free to ask in either our [discussions](https://github.com/cross-rs/cross/discussions) or our [Matrix room](https://matrix.to/#/#cross-rs:matrix.org).
 
 **Table of Contents**
 
