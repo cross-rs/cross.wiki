@@ -6,6 +6,7 @@ Documentation for how to configure cross through config files and environment va
 - [Custom Images](#custom-images)
 - [Environment Variables](#environment-variables)
 - [Cargo Configuration](#cargo-configuration)
+- [Environment Variable Passthrough](#environment-variable-passthrough)
 - [Unstable Features](#unstable-features)
 
 # Config File
@@ -236,6 +237,23 @@ For example, to run binaries on `i686-unknown-linux-gnu` with Qemu, first create
 ```bash
 CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_RUNNER=qemu-i386 cross run ...
 ```
+
+# Environment Variable Passthrough
+
+By default, cross does not pass most environment variables into the build environment from the calling shell. This is chosen as a safe default as most use cases will not want the calling environment leaking into the inner execution environment. There are, however, some notable exceptions: most environment variables cross or [cargo reads](https://doc.rust-lang.org/cargo/reference/environment-variables.html#environment-variables-cargo-reads) are passed through automatically to the build environment. The major exceptions are variables that are set by cross or conflict with our build environment, including:
+ - `CARGO_HOME`
+ - `CARGO_TARGET_DIR`
+ - `CARGO_BUILD_TARGET_DIR`
+ - `CARGO_BUILD_RUSTC`
+ - `CARGO_BUILD_RUSTC_WRAPPER`
+ - `CARGO_BUILD_RUSTC_WORKSPACE_WRAPPER`
+ - `CARGO_BUILD_RUSTDOC`
+ - `CROSS_RUNNER`
+ - `CROSS_RUSTC_MAJOR_VERSION`
+ - `CROSS_RUSTC_MINOR_VERSION`
+ - `CROSS_RUSTC_PATCH_VERSION`
+
+Otherwise, any environment variables that start with `CARGO_` or `CROSS_`, and a few others, will be available in the build environment. 
 
 # Unstable Features
 
