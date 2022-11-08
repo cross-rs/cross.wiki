@@ -493,7 +493,7 @@ To faciliate the latter, you can use a cargo wrapper similar to the following:
 #!/usr/bin/env bash
 
 export CARGO_BUILD_TARGET="${TARGET}"
-export CARGO_TARGET_DIR=build/"${CARGO_BUILD_TARGET}"
+export CARGO_TARGET_DIR=target/build/"${CARGO_BUILD_TARGET}"
 cross "${@}"
 ```
 
@@ -501,10 +501,10 @@ You can then either add `cross.sh` to the path or execute it locally from the pr
 
 ```bash
 $ TARGET=aarch64-unknown-linux-gnu ./cross.sh build -vv
-$ ls build/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/debug/
+$ ls target/build/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/debug/
 build  deps  examples  hello  hello.d  incremental
 $ TARGET=sparc64-unknown-linux-gnu ./cross.sh build -vv
-$ ls build/sparc64-unknown-linux-gnu/sparc64-unknown-linux-gnu/debug
+$ ls target/build/sparc64-unknown-linux-gnu/sparc64-unknown-linux-gnu/debug
 build  deps  examples  hello  hello.d  incremental
 ```
 
