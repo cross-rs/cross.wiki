@@ -26,6 +26,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Undefined Reference with build-std](#undefined-reference-with-build-std)
   - [Error Adding Symbols: DSO Missing From Command Line](#error-adding-symbols-dso-missing-from-command-line)
 - [Other](#other)
+  - [Glibc Version Error](#glibc-version-error)
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
   - [Running BSD Tests](#running-bsd-tests)
@@ -466,6 +467,48 @@ If you get an error saying missing symbols because `libgcc` was not provided (th
 libgcc_s.so.1: error adding symbols: DSO missing from command line
 ````
 # Other
+
+## Glibc Version Error
+
+When using build scripts with cross, you might run into the following error:
+
+```bash
+Caused by:
+  process didn't exit successfully: `/target/debug/build/hellopp-0a565c6e09d5b0ce/build-script-build` (exit status: 1)
+  --- stderr
+  /target/debug/build/hellopp-0a565c6e09d5b0ce/build-script-build: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.25' not found (required by /target/debug/build/hellopp-0a565c6e09d5b0ce/build-script-build)
+  /target/debug/build/hellopp-0a565c6e09d5b0ce/build-script-build: /lib/x86_64-linux-gnu/libc.so.6: version `GLIBC_2.27' not found (required by /target/debug/build/hellopp-0a565c6e09d5b0ce/build-script-build)
+```
+
+This, unfortunately, is an issue (that likely won't be fixed) in how changing targets when compiling with [cargo](https://github.com/rust-lang/cargo/issues/10367#issuecomment-1053678306) does not invalidate build fingerprints. There are two workarounds:
+
+1. Run `cargo clean` every time you change targets (unideal)
+2. Use a custom target directory for each target.
+
+To faciliate the latter, you can use a cargo wrapper similar to the following:
+
+**cross.sh**
+
+```bash
+#!/usr/bin/env bash
+
+export CARGO_BUILD_TARGET="${TARGET}"
+export CARGO_TARGET_DIR=build/"${CARGO_BUILD_TARGET}"
+cross "${@}"
+```
+
+You can then either add `cross.sh` to the path or execute it locally from the project: 
+
+```bash
+$ TARGET=aarch64-unknown-linux-gnu ./cross.sh build -vv
+$ ls build/aarch64-unknown-linux-gnu/aarch64-unknown-linux-gnu/debug/
+build  deps  examples  hello  hello.d  incremental
+$ TARGET=sparc64-unknown-linux-gnu ./cross.sh build -vv
+$ ls build/sparc64-unknown-linux-gnu/sparc64-unknown-linux-gnu/debug
+build  deps  examples  hello  hello.d  incremental
+```
+
+This way, `cross` uses a separate target directory for the artifacts of every build script, so you never have to clean the build just to switch between targets.
 
 <!--
 ## Newer Linux Versions
