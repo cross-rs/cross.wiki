@@ -33,6 +33,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Android Version Configuration](#android-version-configuration)
   - [Android Test Support](#android-test-support)
   - [Exec Format Error](#exec-format-error)
+  - [Glacial Custom Image Builds for CentOS](#glacial-custom-image-builds-for-centos)
 <!--  - [Newer Linux Versions](#newer-linux-versions) -->
 
 # Container Engines
@@ -603,3 +604,20 @@ docker run --privileged --rm tonistiigi/binfmt --install all
 ```
 
 This requires `--privileged` because it modifies the host kernel to register the executable file formats with the correct Qemu emulator.
+
+## Glacial Custom Image Builds for CentOS
+
+When using `yum` on some hosts, there is a bug in [Docker BuildKit](https://github.com/docker/buildx/issues/379#issuecomment-1196517905) that causes `yum` to run extremely slowly. The cause is the `ulimit` being set to `unlimited`, and can be fixed by manually setting the `ulimit` in every `RUN` command used, either within a script or via an environment variable. A Dockerfile example is:
+
+```Dockerfile
+RUN ulimit -n 1024000 && yum install ... -y
+```
+
+Or, from your scripts, you can use:
+
+```bash
+install_packages() {
+    ulimit -n 1024000
+    yum install "${@}" -y
+}
+```
