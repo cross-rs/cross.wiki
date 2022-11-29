@@ -27,6 +27,7 @@ Documentation for answers to common questions and examples of how to extend cros
   - [Error Adding Symbols: DSO Missing From Command Line](#error-adding-symbols-dso-missing-from-command-line)
 - [Other](#other)
   - [Glibc Version Error](#glibc-version-error)
+  - [Procedural Macros](#procedural-macros)
   - [Managing Images](#managing-images)
   - [Customizing Runners](#customizing-runners)
   - [Running BSD Tests](#running-bsd-tests)
@@ -531,6 +532,18 @@ image = "$REPO/$TARGET:$TAG"
 ```
 
 -->
+
+## Procedural Macros
+
+When using procedural macros, the code that consumes and produces the Rust syntax runs using the **host** toolchain, that is, the toolchain of the container image architecture (generally `x86_64`). This means any dependencies required to process the token stream must be installed for the host, while any dependencies to compile the crate after the macro's expansion must be installed for the target. Often, the same libraries are required for both the host and the target. An example project using [sqlx](https://github.com/cross-rs/wiki_assets/tree/main/Recipes/sqlx-proc-macro) which requires OpenSSL for both the host and target. The important parts is in `Cross.toml`, where we install `libssl-dev` for the both `amd64` and `$CROSS_DEB_ARCH`:
+
+```toml
+[target.aarch64-unknown-linux-gnu]
+pre-build = [
+    "dpkg --add-architecture $CROSS_DEB_ARCH",
+    "apt-get update && apt-get install --assume-yes libssl-dev:amd64 libssl-dev:$CROSS_DEB_ARCH"
+]
+```
 
 ## Managing Images
 
