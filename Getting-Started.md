@@ -69,3 +69,9 @@ Hello, world!
 ```
 
 This will automatically install the Rust target required and the Docker image containing the toolchain to cross-compile your target.
+
+If you get an error similar to `error: toolchain 'stable-x86_64-unknown-linux-gnu' does not support components`, try reinstalling that toolchain with rustup.
+```sh
+$ rustup toolchain uninstall stable-x86_64-unknown-linux-gnu
+$ rustup toolchain install stable-x86_64-unknown-linux-gnu --force-non-host
+```
