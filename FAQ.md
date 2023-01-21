@@ -91,6 +91,8 @@ $ docker build -t my/image:tag path/to/where/the/Dockerfile/resides
 image = "my/image:tag"
 ```
 
+You can also have cross automatically build the dockerfile for you, see [`target.TARGET.dockerfile`](https://github.com/cross-rs/cross/wiki/Configuration#targettargetdockerfile)
+
 ## Docker in Docker
 
 When running `cross` from inside a docker container, `cross` needs access to
