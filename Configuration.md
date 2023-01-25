@@ -121,6 +121,11 @@ apt-get install libssl-dev -y
 
 ### `target.TARGET.image`
 
+```toml
+[target.aarch64-unknown-linux-gnu]
+image = "my_image:latest"
+```
+
 The `image` key can also take the toolchains/platforms supported by the image.
 
 ```toml
