@@ -65,6 +65,14 @@ context = "."                 # the context folder to build the script in. defau
 build-args = { ARG1 = "foo" } # https://docs.docker.com/engine/reference/builder/#arg
 ```
 
+cross will provide the argument `CROSS_BASE_IMAGE` which points to the image cross would use for the target. Example:
+
+``` Dockerfile
+ARG CROSS_BASE_IMAGE
+FROM $CROSS_BASE_IMAGE
+RUN ...
+```
+
 ### `build.zig`
 
 The `build.zig` key lets you use `zig cc` as a cross-compiler, enabling cross-compilation to numerous architectures and glibc versions using a single Docker image. Note that `zig cc` doesn't support all targets: only a subset of our Linux GNU targets, so it might be better to set these values in `target.TARGET.zig` instead. The value can be provided as either a table, a bool, or a string. If `build.zig` is set to a string, it's equivalent to setting `build.zig.version` to that value and `build.zig.enable` to `true`:
