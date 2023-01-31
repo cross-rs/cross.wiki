@@ -41,18 +41,36 @@ Documentation for answers to common questions and examples of how to extend cros
 
 ## Custom Images
 
-You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior. 
+You can place a Cross.toml file in the root of your Cargo project or use a `CROSS_CONFIG` environment variable to tweak cross's behavior.
 `cross` provides default Docker images for the targets listed below. However, it
-can't cover every single use case out there. For other targets, or when the
-default image is not enough, you can use the `target.{{TARGET}}.image` field in
-`Cross.toml` to use custom Docker image for a specific target:
+can't cover every single use case out there.
+
+If you simply need to install a dependency availaible in ubuntus package manager, see [`target.TARGET.pre-build`](https://github.com/cross-rs/cross/wiki/Configuration#targettargetpre-build)
+
+```toml
+[target.x86_64-unknown-linux-gnu]
+pre-build = [
+    "dpkg --add-architecture $CROSS_DEB_ARCH",
+    "apt-get update && apt-get install --assume-yes libssl-dev:$CROSS_DEB_ARCH"
+]
+```
+
+For other targets, or when the default image is not enough, you can use the
+[`target.{{TARGET}}.dockerfile`](https://github.com/cross-rs/cross/wiki/Configuration#targettargetdockerfile) field in `Cross.toml` to use custom Docker image for a specific target:
+
+``` toml
+[target.aarch64-unknown-linux-gnu]
+dockerfile = "Dockerfile"
+```
+
+Or `target.{{TARGET}}.image` field in `Cross.toml` to use an already built image for the specific target:
 
 ``` toml
 [target.aarch64-unknown-linux-gnu]
 image = "my/image:tag"
 ```
 
-In the example above, `cross` will use a image named `my/image:tag` instead of
+In the later example, `cross` will use a image named `my/image:tag` instead of
 the default one. Normal Docker behavior applies, so:
 
 - Docker will first look for a local image named `my/image:tag`
@@ -90,8 +108,6 @@ $ docker build -t my/image:tag path/to/where/the/Dockerfile/resides
 [target.aarch64-unknown-linux-gnu]
 image = "my/image:tag"
 ```
-
-You can also have cross automatically build the dockerfile for you, see [`target.TARGET.dockerfile`](https://github.com/cross-rs/cross/wiki/Configuration#targettargetdockerfile)
 
 ## Docker in Docker
 
