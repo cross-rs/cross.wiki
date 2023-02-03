@@ -14,7 +14,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [External Dependencies](#external-dependencies)
   - [Linking External Libraries](#linking-external-libraries)
   - [Using Debian Repositories](#using-debian-repositories)
-  - [Using Bindgen](#using-bindgen)
+  - [Using clang / Bindgen](#using-clang--bindgen)
   - [Installing Clang](#installing-clang)
   - [OpenSSL is Not Installed](#openssl-is-not-installed)
   - [Cannot Find Package](#cannot-find-package)
