@@ -14,7 +14,7 @@ Documentation for answers to common questions and examples of how to extend cros
 - [External Dependencies](#external-dependencies)
   - [Linking External Libraries](#linking-external-libraries)
   - [Using Debian Repositories](#using-debian-repositories)
-  - [Using clang / Bindgen](#using-clang--bindgen)
+  - [Using Clang / Bindgen](#using-clang--bindgen)
   - [Installing Clang](#installing-clang)
   - [OpenSSL is Not Installed](#openssl-is-not-installed)
   - [Cannot Find Package](#cannot-find-package)
@@ -314,7 +314,7 @@ RUN /install_deb.sh arm64 libgstreamer1.0-dev \
 
 We can then build our image and use it for our target as shown in [Custom Images](#custom-images). For certain architectures, you may need to use other Debian repositories or more complex logic. See [linux-image.sh](https://github.com/cross-rs/cross/blob/main/docker/linux-image.sh) for code to handle more complex cases.
 
-## Using clang / Bindgen
+## Using Clang / Bindgen
 
 In order to use bindgen with cross, you must extend the Dockerfile to install `clang-3.9` and `libclang-3.9-dev` (or a later version of clang). An example configuration is:
 
@@ -334,7 +334,7 @@ RUN dpkg --add-architecture armhf
 RUN apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev:armhf clang-3.9:armhf
 ```
 
-By default, newer images will error if you try to install packages conflicting with our toolchains, saying there is no valid installation candidate. If you are using bindgen, see the [Using clang / Bindgen](#using-clang--bindgen) section.
+By default, newer images will error if you try to install packages conflicting with our toolchains, saying there is no valid installation candidate. If you are using bindgen, see the [Using Clang / Bindgen](#using-clang--bindgen) section.
 
 ## OpenSSL is Not Installed
 
