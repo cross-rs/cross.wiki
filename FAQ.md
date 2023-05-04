@@ -316,7 +316,14 @@ We can then build our image and use it for our target as shown in [Custom Images
 
 ## Using Clang / Bindgen
 
-In order to use bindgen with cross, you must extend the Dockerfile to install `clang-10` and `libclang-10-dev` (or a later version of clang). An example configuration is:
+In order to use bindgen with cross, you must extend the Dockerfile to install `clang-<v>` and `libclang-<v>-dev`. An example configuration is:
+
+```toml
+[build]
+pre-build = ["apt-get update && apt-get install --assume-yes --no-install-recommends libclang-3.9-dev clang-3.9"]
+```
+
+If you're using the newer images for cross available on `:main`, this would be
 
 ```toml
 [build]
