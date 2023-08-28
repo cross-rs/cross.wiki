@@ -363,6 +363,8 @@ Have another issue while building packages using external dependencies? See our 
 
 ## Github Workflows
 
+> NOTE: This section needs to be reworked, actions-rs is unmaintained
+
 [actions-rs/cargo](https://github.com/actions-rs/cargo) provides built-in support for using cross with the `use-cross` key. For example, to test your crate on `aarch64-unknown-linux-gnu` and `arm-unknown-linux-gnueabi` when pushing new commits, you can use the following sample workflow:
 
 ```yaml
