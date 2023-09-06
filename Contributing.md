@@ -91,7 +91,7 @@ The more information provided, the less setup a user will have to do when using 
 
 # Adding New Targets
 
-New targets should ideally be [officially](https://doc.rust-lang.org/rustc/platform-support.html) supported by Rust itself. Tier 1 and tier 2 targets are fit for submission in cross [itself](github.com/cross-rs/cross), tier 3 targets should be submitted to [cross-toolchains].
+New targets should ideally be [officially](https://doc.rust-lang.org/rustc/platform-support.html) supported by Rust itself. Tier 1 and tier 2 targets are fit for submission in cross [itself](github.com/cross-rs/cross), tier 3 targets should be submitted to [cross-toolchains](https://github.com/cross-rs/cross-toolchains/).
 
 ## Building and Testing
 
