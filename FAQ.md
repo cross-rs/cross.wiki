@@ -305,15 +305,17 @@ A complete project linking to `libdbus` can be found [here](https://github.com/c
 
 More packages for other architectures can be found in Debian repositories rather than Ubuntu. To install packages from Debian repositories (buster in the example below), you can extend the pre-built Docker images as follows. First, save this [file](https://github.com/cross-rs/wiki_assets/blob/main/FAQ/Debian%20Repositories/install-deb.sh) to `install_deb.sh`, and make sure it's executable (`chmod +x install_deb.sh`).
 
-Next, extend our Dockerfile with the custom logic (this uses `aarch64-unknown-linux-gnu`, but most architectures work):
+Next, extend our Dockerfile with the custom logic (most architectures should work):
 
 ```Dockerfile
-FROM ghcr.io/cross-rs/aarch64-unknown-linux-gnu:main
+ARG CROSS_BASE_IMAGE
+ARG CROSS_DEB_ARCH
+FROM $CROSS_BASE_IMAGE
 
 COPY install_deb.sh /
 # Change the packages to your dependencies.
 RUN chmod +x install_deb.sh
-RUN /install_deb.sh arm64 libgstreamer1.0-dev \
+RUN /install_deb.sh $CROSS_DEB_ARCH libgstreamer1.0-dev \
   libgstreamer-plugins-base1.0-dev \
   libssl-dev
 
