@@ -84,7 +84,9 @@ the default one. Normal Docker behavior applies, so:
 It's recommended to base your custom image on the default Docker image that
 cross uses: `ghcr.io/cross-rs/{{TARGET}}:{{VERSION}}` (where `{{VERSION}}` is cross's version).
 This way you won't have to figure out how to install a cross C toolchain in your
-custom image. Example below:
+custom image. To make this easy, when using `dockerfile = "Dockerfile", cross provides the environment variable [`CROSS_BASE_IMAGE`](https://github.com/cross-rs/cross/wiki/Configuration#builddockerfile)
+
+Example below for when using a standalone dockerfile:
 
 **Dockerfile**
 
