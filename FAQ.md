@@ -304,6 +304,7 @@ FROM ghcr.io/cross-rs/aarch64-unknown-linux-gnu:main
 
 COPY install_deb.sh /
 # Change the packages to your dependencies.
+RUN chmod +x install_deb.sh
 RUN /install_deb.sh arm64 libgstreamer1.0-dev \
   libgstreamer-plugins-base1.0-dev \
   libssl-dev
