@@ -278,11 +278,12 @@ $ podman --storage-driver=fuse-overlayfs --root $HOME/.local/share/containers/fu
 
 ## Linking External Libraries
 
-Some rust projects depend on external libraries, which are not provided in the pre-built containers. For information on how to create, build, and use custom images, see [Custom Images](#custom-images). For example, a Dockerfile containing ALSA Development files for an `armv7-unknown-linux-gnueabihf` target would be as follows:
+Some rust projects depend on external libraries, which are not provided in the pre-built containers. For information on how to create, build, and use custom images, see [Custom Images](#custom-images). For example, a Dockerfile and config containing ALSA Development files for an `armv7-unknown-linux-gnueabihf` target would be as follows:
 
 ```Dockerfile
 # base pre-built cross image
-FROM ghcr.io/cross-rs/armv7-unknown-linux-gnueabihf:latest
+ENV CROSS_BASE_IMAGE
+FROM $CROSS_BASE_IMAGE
 
 # add our foreign architecture and install our dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends apt-utils
@@ -291,6 +292,11 @@ RUN apt-get update && apt-get -y install libasound2-dev:armhf
 
 # add our linker search paths and link arguments
 ENV CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS="-L /usr/lib/arm-linux-gnueabihf -C link-args=-Wl,-rpath-link,/usr/lib/arm-linux-gnueabihf $CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_RUSTFLAGS"
+```
+
+```toml
+[target.armv7-unknown-linux-gnueabihf]
+dockerfile = "Dockerfile"
 ```
 
 A complete project linking to `libdbus` can be found [here](https://github.com/cross-rs/wiki_assets/tree/main/FAQ/dbus).
