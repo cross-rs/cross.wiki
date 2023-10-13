@@ -282,7 +282,7 @@ Some rust projects depend on external libraries, which are not provided in the p
 
 ```Dockerfile
 # base pre-built cross image
-ENV CROSS_BASE_IMAGE
+ARG CROSS_BASE_IMAGE
 FROM $CROSS_BASE_IMAGE
 
 # add our foreign architecture and install our dependencies
