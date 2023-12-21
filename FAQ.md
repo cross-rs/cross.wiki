@@ -342,6 +342,16 @@ If you're using the newer images for cross available on `:main`, this would be
 pre-build = ["apt-get update && apt-get install --assume-yes --no-install-recommends libclang-10-dev clang-10"]
 ```
 
+### Bindgen can't find header file for `lib*-dev:arch` when compiling `sys` crate
+
+We set `BINDGEN_EXTRA_CLANG_ARGS_<target>=--sysroot=$CROSS_SYSROOT` in our images, this means that clang can't find headers in `/usr/include` as it's looking inside `$CROSS_SYSROOT/include`.
+
+```text
+Unable to generate bindings: ClangDiagnostic("wrapper.h:1:10: fatal error: 'mylib.h' file not found
+```
+
+Some `-sys` crates don't use `pkg-config` to probe installed libraries, meaning sometimes cross-compilation don't work correctly with `bindgen`. To solve this, see  https://github.com/cross-rs/cross/issues/1389
+
 ## Installing Clang
 
 When installing `clang` for a custom image, you must install it for the host and not for the target architecture. Doing so will uninstall the GCC cross-compiler, and therefore prevent cross from compiling for that architecture. For example, the following code is wrong:
