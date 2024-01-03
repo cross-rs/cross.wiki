@@ -129,15 +129,15 @@ container used for cross compilation. This includes the original project directo
 well as the root path of the parent container to give access to the rust build
 tools.
 
-To inform `cross` that it is running inside a container set `CROSS_DOCKER_IN_DOCKER=true`.
+To inform `cross` that it is running inside a container set `CROSS_CONTAINER_IN_CONTAINER=true`.
 
 A development or CI container can be created like this:
 
 ```
 FROM rust:1
 
-# set CROSS_DOCKER_IN_DOCKER to inform `cross` that it is executed from within a container
-ENV CROSS_DOCKER_IN_DOCKER=true
+# set CROSS_CONTAINER_IN_CONTAINER to inform `cross` that it is executed from within a container
+ENV CROSS_CONTAINER_IN_CONTAINER=true
 
 # install `cross`
 RUN cargo install cross
@@ -145,6 +145,7 @@ RUN cargo install cross
 ...
 
 ```
+
 
 **Limitations**: Finding the mount point for the containers root directory is
 currently only available for the overlayfs or overlayfs2 storage driver. In order to access
@@ -155,7 +156,7 @@ accesses it. `cross` currently cannot find the mount point if it is using
 a container engine running on top of the Windows Subsystem for Linux (WSL2), 
 since WSL2 uses atypical bind-mount paths for the overlayfs2 driver (see [#728](https://github.com/cross-rs/cross/issues/728)).
 
-
+**Notes**: The environment variable was previously called `CROSS_DOCKER_IN_DOCKER` but has since been changed to `CROSS_CONTAINER_IN_CONTAINER`
 ## Explicitly Choose the Container Engine
 
 By default, `cross` tries to use Docker or Podman, in that order.
