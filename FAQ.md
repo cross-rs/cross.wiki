@@ -55,6 +55,18 @@ pre-build = [
 ]
 ```
 
+For FreeBSD targets, a few helper scripts are available for use in
+`target.TARGET.pre-build`:
+
+```toml
+[target.x86_64-unknown-freebsd]
+pre-build = ["""
+export FREEBSD_MIRROR=$(/freebsd-fetch-best-mirror.sh) &&
+/freebsd-setup-packagesite.sh &&
+/freebsd-install-package.sh xen-tools
+"""]
+```
+
 For other targets, or when the default image is not enough, you can use the
 [`target.{{TARGET}}.dockerfile`](https://github.com/cross-rs/cross/wiki/Configuration#targettargetdockerfile) field in `Cross.toml` to use custom Docker image for a specific target:
 
