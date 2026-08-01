@@ -96,7 +96,7 @@ the default one. Normal Docker behavior applies, so:
 It's recommended to base your custom image on the default Docker image that
 cross uses: `ghcr.io/cross-rs/{{TARGET}}:{{VERSION}}` (where `{{VERSION}}` is cross's version).
 This way you won't have to figure out how to install a cross C toolchain in your
-custom image. To make this easy, when using `dockerfile = "Dockerfile", cross provides the environment variable [`CROSS_BASE_IMAGE`](https://github.com/cross-rs/cross/wiki/Configuration#builddockerfile)
+custom image. To make this easy, when using `dockerfile = "Dockerfile", cross provides the environment variable [`CROSS_BASE_IMAGE`](<https://github.com/cross-rs/cross/wiki/Configuration#builddockerfile>)
 
 Example below for when using a standalone dockerfile:
 
@@ -113,7 +113,7 @@ RUN dpkg --add-architecture arm64 && \
 **Building**
 
 ```
-$ docker build -t my/image:tag path/to/where/the/Dockerfile/resides
+docker build -t my/image:tag path/to/where/the/Dockerfile/resides
 ```
 
 **Cross.toml**
@@ -158,17 +158,17 @@ RUN cargo install cross
 
 ```
 
-
 **Limitations**: Finding the mount point for the containers root directory is
 currently only available for the overlayfs or overlayfs2 storage driver. In order to access
 the parent containers rust setup, the child container mounts the parents
 overlayfs. The parent must not be stopped before the child container, as the
 overlayfs can not be unmounted correctly by Docker if the child container still
 accesses it. `cross` currently cannot find the mount point if it is using
-a container engine running on top of the Windows Subsystem for Linux (WSL2), 
+a container engine running on top of the Windows Subsystem for Linux (WSL2),
 since WSL2 uses atypical bind-mount paths for the overlayfs2 driver (see [#728](https://github.com/cross-rs/cross/issues/728)).
 
 **Notes**: The environment variable was previously called `CROSS_DOCKER_IN_DOCKER` but has since been changed to `CROSS_CONTAINER_IN_CONTAINER`
+
 ## Explicitly Choose the Container Engine
 
 By default, `cross` tries to use Docker or Podman, in that order.
@@ -185,6 +185,7 @@ Whenever debugging any container engine issues, please ensure you are using a re
 ## macOS Host
 
 There are a few known issues running `cross` on macOS. The simplest solution is to use Docker itself, which supports all desired features and has no known, macOS-specific issues. If you wish to use another container engine, such as Podman or Lima, the following issues are present:
+
 1. Lima and Podman both cannot mount directories in `/tmp` by default.
 2. Podman cannot use bind mounts, and must use [remote cross](https://github.com/cross-rs/cross/wiki/Remote) since data volumes work.
 3. Podman and Lima do not support SELinux labels (the former errors, the latter warns), which we use with bind mounts.
@@ -203,7 +204,7 @@ $ podman machine init -v /tmp:/tmp -v /private:/private
 Lima has a few specific issues due to a lack of compatibility with Docker's CLI interface. First, Lima by default only makes the `/tmp/lima` directory writable, meaning you must modify its configurations prior to running cross to ensure it works. Due to the beta nature of Lima and the risk of deleting your files, only make the specific directories you require for your project writable. To edit the Lima configurations, run:
 
 ```bash
-$ limactl edit
+limactl edit
 ```
 
 Inside, ensure the following values are set:
@@ -226,14 +227,14 @@ Next, Lima does not support user namespaces, and therefore `CROSS_CONTAINER_USER
 
 ## Overlay Storage Driver
 
-Currently, when using docker-in-docker, we can only support the [overlay, overlay2, or fuse-overlayfs](https://www.kernel.org/doc/Documentation/filesystems/overlayfs.txt) storage driver, so we can find our mount points. 
+Currently, when using docker-in-docker, we can only support the [overlay, overlay2, or fuse-overlayfs](https://www.kernel.org/doc/Documentation/filesystems/overlayfs.txt) storage driver, so we can find our mount points.
 
 **Docker**
 
 Docker uses `overlay2` by default and can be [configured](https://docs.docker.com/storage/storagedriver/select-storage-driver/) by stopping the daemon, changing the overlay type, and restarting it. For example, on a system using `systemd`, first stop the daemon:
 
 ```bash
-$ sudo systemctl stop docker
+sudo systemctl stop docker
 ```
 
 Then edit the storage driver config file (`/etc/docker/daemon.json`):
@@ -247,7 +248,7 @@ Then edit the storage driver config file (`/etc/docker/daemon.json`):
 Valid values for `cross` are `overlay`, `overlay2`, or `fuse-overlayfs`. Finally, restart the Docker daemon:
 
 ```bash
-$ sudo systemctl start docker
+sudo systemctl start docker
 ```
 
 To check the changes have been registered, run:
@@ -264,7 +265,7 @@ By default, podman uses the `overlay` driver and can be configured as described 
 For example, first create a custom directory for our `fuse-overlayfs` driver:
 
 ```bash
-$ mkdir -p $HOME/.local/share/containers/fuse-overlayfs-storage/
+mkdir -p $HOME/.local/share/containers/fuse-overlayfs-storage/
 ```
 
 Next, export our storage driver type via environment variables or use `CROSS_CONTAINER_OPTS` environment variable to ensure we use the correct storage driver. For example:
@@ -363,7 +364,7 @@ We set `BINDGEN_EXTRA_CLANG_ARGS_<target>=--sysroot=$CROSS_SYSROOT` in our image
 Unable to generate bindings: ClangDiagnostic("wrapper.h:1:10: fatal error: 'mylib.h' file not found
 ```
 
-Some `-sys` crates don't use `pkg-config` to probe installed libraries, meaning sometimes cross-compilation don't work correctly with `bindgen`. To solve this, see  https://github.com/cross-rs/cross/issues/1389
+Some `-sys` crates don't use `pkg-config` to probe installed libraries, meaning sometimes cross-compilation don't work correctly with `bindgen`. To solve this, see  <https://github.com/cross-rs/cross/issues/1389>
 
 ## Installing Clang
 
@@ -500,10 +501,10 @@ features = ["c"]
 Next, clone to LLVM project and add the `compiler-rt` sources to your shared volumes and/or project:
 
 ```bash
-$ git clone https://github.com/llvm/llvm-project --branch llvmorg-14.0.6 --depth 1
+git clone https://github.com/llvm/llvm-project --branch llvmorg-14.0.6 --depth 1
 ```
 
-Next, add the `compiler-rt` subdirectory to your project or mount the volume, and add the `RUST_COMPILER_RT_ROOT` environment variable so `compiler-builtins` knows where to find these sources. 
+Next, add the `compiler-rt` subdirectory to your project or mount the volume, and add the `RUST_COMPILER_RT_ROOT` environment variable so `compiler-builtins` knows where to find these sources.
 
 For example, using a mounted volume, in `Cross.toml`
 
@@ -529,6 +530,7 @@ If you get an error saying missing symbols because `libgcc` was not provided (th
   = note: ld: libc.a(strtod.lo): undefined reference to symbol '__trunctfsf2@@GCC_3.0'
 libgcc_s.so.1: error adding symbols: DSO missing from command line
 ````
+
 # Other
 
 ## Glibc Version Error
@@ -560,7 +562,7 @@ export CARGO_TARGET_DIR=target/build/"${CARGO_BUILD_TARGET}"
 cross "${@}"
 ```
 
-You can then either add `cross.sh` to the path or execute it locally from the project: 
+You can then either add `cross.sh` to the path or execute it locally from the project:
 
 ```bash
 $ TARGET=aarch64-unknown-linux-gnu ./cross.sh build -vv
@@ -646,7 +648,7 @@ $ cross run --target aarch64-unknown-linux-gnu
 
 ## Running BSD Tests
 
-Running FreeBSD tests cannot be done on Linux without full system emulation via Qemu, or using FreeBSD cloud services (such as CI images or virtual private servers). The best solution is using [Cirrus CI](https://cirrus-ci.org/), as is done by Rust in testing [libc](https://github.com/rust-lang/libc/blob/7437d0a6f18625b90a9d2fc40f3ecbc98a2e95fc/.cirrus.yml). You can also use recommended [VPSs](https://www.freebsd.org/commercial/isp/) by the FreeBSD project. Any VPS hosting provider supporting custom images will work for other BSD distros.
+Running BSD tests cannot be done on Linux without full system emulation via Qemu, or using BSD cloud services (such as CI images or virtual private servers). For example, [libc spins up a VM in GitHub Actions for CI purposes for BSD targets](https://github.com/rust-lang/libc/blob/1f72f2c6ef9d9eb77e38566672a809c7e63fe557/.github/workflows/ci.yaml#L292). You can also use recommended [VPSs](https://www.freebsd.org/commercial/isp/) by the FreeBSD project. Any VPS hosting provider supporting custom images will work for other BSD distros.
 
 ## Android Test Support
 
