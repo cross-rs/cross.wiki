@@ -24,8 +24,7 @@ The `build` key allows you to set global variables, e.g.:
 
 ```toml
 [build]
-build-std = false                              # do not build the std library. has precedence over xargo
-xargo = true                                   # enable the use of xargo by default
+build-std = false                              # do not build the std library
 zig = false                                    # do not use zig cc for the builds
 default-target = "x86_64-unknown-linux-gnu"    # use this target if none is explicitly provided
 pre-build = [                                  # additional commands to run prior to building the package
@@ -103,8 +102,7 @@ The `target` key allows you to specify parameters for specific compilation targe
 
 ```toml
 [target.aarch64-unknown-linux-gnu]
-build-std = false          # always build the std library. has precedence over xargo
-xargo = false              # disable the use of xargo
+build-std = false          # do not build the std library
 image = "test-image"       # use a different image for the target
 runner = "qemu-user"       # wrapper to run the binary (must be `qemu-system`, `qemu-user`, or `native`).
 ```
@@ -214,7 +212,6 @@ Here, `CROSS_DEB_ARCH` will automatically evaluate to `arm64`, without you havin
 Cross can be further customized by setting certain environment variables. In-depth documentation with examples can be found [here](https://github.com/cross-rs/wiki_assets/blob/main/Configuration/crossrc.bash_aliases).
 
 - `CROSS_CONTAINER_ENGINE`: The container engine to run cross in. Defaults to `docker` then `podman`, whichever is found first (example: `docker`, see the [FAQ](https://github.com/cross-rs/cross/wiki/FAQ#explicitly-choose-the-container-engine)).
-- `XARGO_HOME`: Home for [xargo](https://github.com/japaric/xargo) (example: `~/.xargo`).
 - `NIX_STORE`: The directory for the [Nix store](https://nixos.org/manual/nix/stable/introduction.html) (example: `/nix/store`).
 - `CROSS_CONTAINER_UID`: Set the user identifier for the cross command (example: `1000`).
 - `CROSS_CONTAINER_GID`: Set the group identifier for the cross command (example: `1000`).
@@ -233,7 +230,7 @@ Cross can be further customized by setting certain environment variables. In-dep
 - `CROSS_CUSTOM_TOOLCHAIN_COMPAT`: A descriptive name for a custom toolchain so `cross` can convert it to a fully-qualified toolchain name.
 - `CROSS_CONTAINER_ENGINE_NO_BUILDKIT`: The container engine does not have `buildx` command (or BuildKit support) when building custom images.
 
-All config file options can also be specified using environment variables. For example, setting `CROSS_BUILD_XARGO=1` is identical to setting `build.xargo = true`, and `CROSS_TARGET_AARCH64_UNKNOWN_LINUX_GNU_XARGO=1` is identical to `target.aarch64-unknown-linux-gnu.xargo = true`.
+All config file options can also be specified using environment variables. For example, setting `CROSS_BUILD_ZIG=1` is identical to setting `build.zig = true`, and `CROSS_TARGET_AARCH64_UNKNOWN_LINUX_GNU_ZIG=1` is identical to `target.aarch64-unknown-linux-gnu.zig = true`.
 
 # Cargo Configuration
 

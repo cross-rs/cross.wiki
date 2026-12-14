@@ -214,9 +214,6 @@ mounts:
 # this should be the directory provided by `CARGO_HOME`, or `~/.cargo`
 - location: "~/.cargo"
   writable: true
-# this should be the directory provided by `XARGO_HOME`, or `~/.xargo`
-- location: "~/.xargo"
-  writable: true
 
 # Also, the project directory (the workspace root), and additional
 # mounted volumes that need write access, and the target directory
